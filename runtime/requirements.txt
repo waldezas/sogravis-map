@@ -1,0 +1,7 @@
+torch>=2.0
+transformers>=4.35
+librosa>=0.10
+numpy>=1.24
+python-dotenv>=1.0
+scipy>=1.10
+umap-learn>=0.5

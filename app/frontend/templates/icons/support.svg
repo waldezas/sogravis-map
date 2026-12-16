@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="74" viewBox="0 0 420 74" role="img" aria-labelledby="support-title">
+  <title id="support-title">If you like the app, support my future projects. You can support me at: link coming soon.</title>
+  <rect width="420" height="74" rx="8" fill="#171b23"/>
+  <g fill="#ffdc65" font-family="Verdana, sans-serif" font-size="14">
+    <text x="16" y="30" font-weight="bold">If you like the app, support my future projects.</text>
+    <text x="16" y="53">You can support me at: link coming soon.</text>
+  </g>
+</svg>

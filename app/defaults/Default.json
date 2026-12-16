@@ -1,0 +1,146 @@
+[
+  {
+    "id": "preset-0",
+    "name": "Relaxing / Minimal",
+    "color": "#4e79a7",
+    "labels": {
+      "calm": 1.0,
+      "relaxing": 1.0,
+      "meditative": 1.0,
+      "soundscape": 0.9,
+      "soft": 0.8,
+      "dream": 0.8,
+      "nature": 0.7,
+      "slow": 0.6,
+      "background": 0.5,
+      "space": 0.5,
+      "melodic": 0.4,
+      "documentary": 0.4,
+      "love": 0.3,
+      "romantic": 0.3,
+      "travel": 0.3
+    },
+    "genres": [],
+    "keywords": []
+  },
+  {
+    "id": "preset-1",
+    "name": "Cheerful / Funny",
+    "color": "#f28e2b",
+    "labels": {
+      "happy": 1.0,
+      "funny": 1.0,
+      "fun": 0.9,
+      "children": 0.8,
+      "positive": 0.7,
+      "uplifting": 0.7,
+      "upbeat": 0.5,
+      "summer": 0.6,
+      "groovy": 0.4,
+      "cool": 0.4,
+      "hopeful": 0.5,
+      "advertising": 0.4,
+      "commercial": 0.5,
+      "retro": 0.4,
+      "travel": 0.4
+    },
+    "genres": [],
+    "keywords": []
+  },
+  {
+    "id": "preset-2",
+    "name": "Emotional / Sad",
+    "color": "#e15759",
+    "labels": {
+      "sad": 1.0,
+      "emotional": 1.0,
+      "melancholic": 1.0,
+      "drama": 0.8,
+      "dramatic": 0.8,
+      "ballad": 0.8,
+      "romantic": 0.7,
+      "deep": 0.6,
+      "love": 0.6,
+      "hopeful": 0.5,
+      "inspiring": 0.5,
+      "soft": 0.5,
+      "slow": 0.4,
+      "sexy": 0.4,
+      "dark": 0.4,
+      "melodic": 0.3
+    },
+    "genres": [],
+    "keywords": []
+  },
+  {
+    "id": "preset-3",
+    "name": "Upbeat / Active",
+    "color": "#76b7b2",
+    "labels": {
+      "energetic": 1.0,
+      "upbeat": 1.0,
+      "fast": 0.9,
+      "party": 0.9,
+      "sport": 0.8,
+      "groovy": 0.7,
+      "action": 0.7,
+      "motivational": 0.7,
+      "cool": 0.5,
+      "positive": 0.6,
+      "commercial": 0.4,
+      "summer": 0.4,
+      "retro": 0.3,
+      "sexy": 0.3,
+      "advertising": 0.4,
+      "game": 0.4,
+      "corporate": 0.4
+    },
+    "genres": [],
+    "keywords": []
+  },
+  {
+    "id": "preset-4",
+    "name": "Epic / Cinematic / Synth",
+    "color": "#59a14f",
+    "labels": {
+      "epic": 1.0,
+      "trailer": 1.0,
+      "powerful": 0.9,
+      "adventure": 0.9,
+      "dramatic": 0.8,
+      "heavy": 0.7,
+      "inspiring": 0.6,
+      "dark": 0.6,
+      "space": 0.6,
+      "motivational": 0.4,
+      "uplifting": 0.4,
+      "action": 0.3
+    },
+    "genres": [],
+    "keywords": []
+  },
+  {
+    "id": "preset-5",
+    "name": "Christmas / Special",
+    "color": "#edc948",
+    "labels": {
+      "christmas": 1.0,
+      "holiday": 0.9
+    },
+    "genres": [],
+    "keywords": [
+      "christmas",
+      "xmas",
+      "x-mas",
+      "noel",
+      "nöel",
+      "holiday",
+      "jingle",
+      "santa claus",
+      "santa baby",
+      "santa's",
+      "silent night",
+      "feliz navidad"
+    ]
+  }
+]

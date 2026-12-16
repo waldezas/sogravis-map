@@ -1,0 +1,3317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sogravis Map</title>
+<link rel="icon" type="image/png" href="../../templates/icons/Sogravis%20Map.png">
+<style>
+:root{--bg:#0f1217;--panel:#161a21;--panel-2:#1c2129;--line:#2a3140;--text:#e8ecf3;--muted:#95a0b3;--accent:#7aa2f7;--control-radius:9px;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.45 system-ui,"Segoe UI",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:16px;padding:9px 18px;background:linear-gradient(180deg,#1a1f27,#151921);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;gap:1px;min-width:170px}
+.brand b{justify-self:center;text-align:center;font-size:18px;letter-spacing:.2px}
+.brand span{font-size:12px;color:var(--muted)}
+#now{flex:1;min-width:260px;max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:2px;padding:7px 12px 8px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px}
+#now .t{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#now .m{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+audio{display:none}
+#transport{display:flex;align-items:center;gap:9px;margin-top:5px;min-width:0}
+#pp{flex:none;width:28px;height:28px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:11px;line-height:1;background:#232a35;border:1px solid #3a4457}
+#pp:hover{background:#2c3544}
+#seek-wrap{position:relative;display:flex;align-items:center;flex:1;min-width:60px;height:24px}
+#seek{flex:1;width:100%;min-width:0;height:16px;margin:0;padding:0;border:0;background:none;accent-color:#7aa2f7}
+#seek-marker{position:absolute;z-index:2;left:7px;top:calc(50% + 5px);width:14px;height:16px;padding:0;border:0;background:transparent;transform:translateX(-50%);cursor:ew-resize;touch-action:none}
+#seek-marker::before{content:"";position:absolute;top:0;left:6px;width:2px;height:8px;background:#7aa2f7;box-shadow:0 1px 2px #000b}
+#seek-marker::after{content:"";position:absolute;top:7px;left:1px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:7px solid #7aa2f7;filter:drop-shadow(0 1px 2px #000b)}
+#seek-marker:focus-visible{outline:2px solid #7aa2f7;outline-offset:2px;border-radius:4px}
+#vol{flex:none;width:70px;height:16px;padding:0;border:0;background:none;accent-color:#7aa2f7}
+#time{font-variant-numeric:tabular-nums;font-size:11px;color:var(--muted);white-space:nowrap;min-width:76px;text-align:center}
+.auto{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);white-space:nowrap;cursor:pointer;user-select:none}
+.auto input{accent-color:#7aa2f7;width:14px;height:14px;padding:0;margin:0}
+main{flex:1;display:flex;min-height:0}
+#mapwrap{flex:1;position:relative;min-width:0;padding:14px}
+#stage{position:absolute;inset:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:radial-gradient(1200px 700px at 30% 20%,#1a2029 0%,#12161d 55%,#0e1116 100%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#tip{position:absolute;pointer-events:none;background:#0b0e13f2;border:1px solid #7aa2f7;border-radius:10px;padding:8px 10px;font-size:12px;display:none;max-width:300px;box-shadow:0 10px 30px #0008}
+#tip .h{display:flex;align-items:center;gap:7px;font-weight:600;margin-bottom:3px}
+#tip .h i{width:9px;height:9px;border-radius:50%;flex:none}
+#tip .r{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#legend{position:absolute;top:12px;left:12px;background:#11151cf0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;backdrop-filter:blur(6px);max-width:225px}
+#legend summary{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:-10px -12px;padding:10px 12px;cursor:pointer;list-style:none;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:600}
+#legend summary::-webkit-details-marker{display:none}
+#legend summary::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:0 3px 4px 0}
+#legend[open] summary{margin-bottom:-4px}
+#legend[open] summary::after{transform:rotate(225deg);margin:4px 3px 0 0}
+#legend summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.lg{display:flex;align-items:center;gap:7px;padding:3px 6px;border-radius:7px;cursor:pointer;font-size:12.5px;user-select:none}
+.lg:hover{background:#ffffff0d}
+.lg.on{background:#ffffff17}
+.lg i{width:9px;height:9px;border-radius:50%;flex:none}
+.lg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shape{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:11.5px;background:#11151cd0;border:1px solid var(--line);border-radius:9px;padding:6px 10px;backdrop-filter:blur(6px)}
+#shape span{display:flex;align-items:center;gap:6px}
+#shape .guide{flex:1;min-width:180px;line-height:1.4}
+#side{width:var(--sidew,390px);flex:none;display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+#split{flex:none;width:7px;cursor:col-resize;background:linear-gradient(90deg,#161a21,#1d232d);border-left:1px solid var(--line);position:relative;touch-action:none}
+#split::after{content:"";position:absolute;left:3px;top:50%;transform:translateY(-50%);width:1px;height:34px;background:#3a4457;border-radius:1px}
+#split:hover{background:#243049}
+#split:focus-visible{outline:none;box-shadow:inset 0 0 0 2px #4b74c9}
+#controls{padding:12px;display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--line)}
+.r{display:flex;gap:8px;align-items:center}
+input,select,button{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--control-radius);padding:8px 10px;outline:none}
+input:focus,select:focus,button:focus-visible{border-color:#4b74c9;box-shadow:0 0 0 3px #4b74c933}
+#q{flex:1;min-width:0;padding-right:30px}
+.qwrap{position:relative;flex:1;min-width:0;display:flex}
+#qclear{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:20px;height:20px;padding:0;border:0;border-radius:50%;background:#2a3140;color:#c3cee0;font-size:14px;line-height:1;display:none}
+#qclear.show{display:block}
+#qclear:hover{background:#3a4457;color:#fff}
+select{flex:1;min-width:0}
+button{cursor:pointer}
+button:hover{background:#232a35}
+#count{position:absolute;right:12px;bottom:12px;background:#182339ef;color:#a9c2ff;border:1px solid #7aa2f73d;border-radius:999px;padding:3px 10px;font-size:12px}
+#stage{container-type:inline-size}
+@container(max-width:540px){#count{bottom:64px}}
+.hint{color:var(--muted);font-size:11.5px;line-height:1.45}
+#changed{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#251f10;border-bottom:1px solid #6b5526;color:#ffd98a;font-size:12px;line-height:1.4}
+#changed[hidden]{display:none}
+#changed span{flex:1}
+#changed button{background:#3b3013;border-color:#7d6626;color:#ffe3a8;padding:5px 11px;font-size:12px;white-space:nowrap}
+#changed button:hover{background:#4a3c18;border-color:#a08430;color:#fff}
+#list{overflow:auto;flex:1;overscroll-behavior:contain}
+.row{position:relative;padding:9px 14px 9px 22px;border-bottom:1px solid #232936;cursor:pointer}
+.row::before{content:"";position:absolute;left:10px;top:12px;bottom:12px;width:3px;border-radius:3px;background:var(--c,#888)}
+.row:hover{background:#1d232d}
+.row.cur{background:#243049}
+.row .t{font-weight:550;white-space:normal;overflow-wrap:anywhere}
+.row .m{color:var(--muted);font-size:11.5px;white-space:normal;overflow-wrap:anywhere;margin-top:2px}
+#empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;display:none}
+#notifications{position:fixed;z-index:60;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:80vw;pointer-events:none}
+#toast,#map-notice,#group-notice,#switch-notice,#dlg-reload{box-sizing:border-box;padding:7px 14px;border:1px solid #f2c46d;border-radius:var(--control-radius);background:#11151c;color:#f2c46d;font-size:13px;line-height:1.3;font-weight:400;text-align:center;overflow-wrap:anywhere;box-shadow:inset 0 0 7px #f2c46d26,0 0 5px #f2c46d80,0 0 15px #f2c46d38,0 4px 16px #0008}
+#toast{display:none;max-width:100%}
+#toast.show{display:block}
+#map-notice{position:absolute;z-index:12;left:50%;bottom:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);pointer-events:none}
+#map-notice[hidden]{display:none}
+#reset-confirm{width:min(440px,calc(100vw - 36px));padding:22px;background:#161a21;color:var(--text);border:1px solid #384152;border-radius:14px;box-shadow:0 24px 60px #000b}
+#reset-confirm::backdrop{background:#05070bcc}
+#reset-confirm h2{font-size:16px;margin:0 0 10px}
+#reset-confirm p{color:var(--muted);margin:0 0 16px}
+#reset-confirm .warning{color:#ffd9dd}
+#reset-confirm .actions{display:flex;justify-content:flex-end;gap:8px}
+#reset-confirm .confirm{background:#3a1d22;border-color:#a3424d;color:#ffd9dd}
+.badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;font-size:10px;letter-spacing:.02em;background:#f2c46d26;color:#f2c46d;border:1px solid #f2c46d59;vertical-align:1px}
+#menu{position:fixed;z-index:40;display:none;min-width:176px;background:#11151cf5;border:1px solid var(--line);border-radius:10px;padding:5px;box-shadow:0 12px 30px #000a;backdrop-filter:blur(8px)}
+#menu button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:7px 9px;font-size:12.5px;color:#dfe6f2}
+#menu button:hover,#menu button:focus-visible{background:#232a35}
+#menu .context-edits{position:relative;display:flex;justify-content:flex-start;gap:5px;padding:5px 0 2px;border-top:1px solid var(--line)}
+#menu .context-edits>button{display:grid;place-items:center;flex:none;width:30px;height:30px;padding:0;text-align:center;border:1px solid var(--line);border-radius:50%;background:var(--panel-2)}
+ #menu{max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto}
+ #menu .context-edits{flex-wrap:wrap}
+ #menu #context-mood-options{position:static;transform:none;order:1;flex-basis:100%;width:240px;max-width:100%;max-height:min(30vh,220px);overflow:auto;border:none;background:none;padding:3px 0 0}
+ #menu #context-mood-options:not([hidden]){display:flex;flex-wrap:wrap;gap:4px}
+ #menu #context-mood-options button{width:auto;height:auto;display:flex;text-align:left;padding:5px 8px;border:1px solid var(--line);border-radius:999px}
+#menu button.needs-server{color:#8b97a8}
+#dlg{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:#05070bcc;backdrop-filter:blur(3px);padding:18px}
+#dlg.open{display:flex}
+#dlg .card{width:min(720px,100%);max-height:88vh;overflow:auto;background:#12161e;border:1px solid var(--line);border-radius:14px;padding:18px 22px 16px;box-shadow:0 24px 60px #000b}
+#dlg .hd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#dlg .heading{display:flex;align-items:center;gap:14px;min-width:0;flex-wrap:wrap}
+#dlg .hd{padding-bottom:8px;margin-bottom:12px;border-bottom:1px solid #ffffff12}
+#dlg .hd{position:sticky;top:-18px;z-index:8;background:#12161e;padding-top:18px;margin-top:-18px}
+#dlg .hd-tools{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none}
+#dlg .hd-tools #group-save{white-space:nowrap}
+#dlg h2{font-size:15px;margin:0;font-weight:600}
+#dlg-x{background:none;border:0;color:var(--muted);font-size:20px;line-height:1;padding:2px 6px}
+#dlg-x:hover{color:#fff;background:#232a35}
+#dlg .state{font-size:12.5px;color:var(--muted);margin:0;padding-left:14px;border-left:1px solid #ffffff24}
+#dlg .note{font-size:12.5px;line-height:1.45;color:#ffd98a;background:#251f10;border:1px solid #6b5526;border-radius:8px;padding:8px 10px;margin:-4px 0 12px}
+#dlg .note[hidden]{display:none}
+#dlg .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),128px));gap:8px;margin-bottom:14px}
+#dlg .acts:not(:has(button:not([hidden]))){display:none}
+#dlg .acts button{font-size:13px;padding:6px 10px;height:36px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dlg .acts .primary{background:#1f4fa8;border-color:#3168cf}
+#dlg .danger{background:#3a1d22;border-color:#a3424d;color:#ffd9dd}
+#dlg-mood-reset,#dlg-reset-edits{width:138px;max-width:100%;height:36px;font-size:13px;line-height:1.1;padding:2px 6px;white-space:normal}
+#profiles{display:grid;gap:8px;margin-bottom:12px}#profiles label{display:grid;gap:4px}#profiles .r{display:grid;grid-template-columns:minmax(140px,1fr) repeat(4,44px);gap:6px}#profiles select{min-width:0;border-radius:9px}#profiles select:focus{border-color:#7aa2f7;box-shadow:0 0 0 2px #7aa2f780;background:#253249}#profiles button,#profiles #dlg-reset-edits,#profiles #dlg-mood-reset{width:100%;height:38px;min-width:0;padding:4px;font-size:16px;white-space:normal}#profiles button:disabled{opacity:.42;cursor:not-allowed}#mood-preview ul{max-height:150px;overflow:auto;padding-left:20px}
+#mood-list-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+#mood-list-heading .hint{margin:0}
+#mood-count{flex:none;color:#a9c8ff;font-size:11px;white-space:nowrap}
+#profiles button svg{width:18px;height:18px;vertical-align:middle}
+#profiles .profile-picker{position:relative;min-width:0}
+#profiles .profile-picker summary{list-style:none;cursor:pointer;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:8px 34px 8px 10px;min-height:38px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative}
+#profiles .profile-picker summary::-webkit-details-marker{display:none}
+#profiles .profile-picker summary::after{content:"";position:absolute;right:13px;top:calc(50% - 4px);width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+#profiles .profile-picker[open] summary{border-color:#7aa2f7;background:#253249;box-shadow:0 0 0 2px #7aa2f750}
+#profiles .profile-picker summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#profiles .profile-options{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:10;max-height:200px;overflow:auto;padding:5px;border:1px solid #526981;border-radius:10px;background:#19212e;box-shadow:0 10px 28px #000b}
+#profiles .profile-options button{display:block;height:auto;min-height:36px;padding:7px 10px;border:0;border-radius:6px;background:none;text-align:left;font-size:13px}
+#profiles .profile-options button:hover,#profiles .profile-options button:focus-visible{background:#344760}
+#profiles .profile-options .empty{display:block;padding:8px 10px;color:var(--muted);font-size:12px}
+#dlg .card{width:min(920px,100%)}
+#mood-editor{display:grid;grid-template-columns:minmax(180px,var(--mood-left-fr,1fr)) 8px minmax(230px,1fr);gap:8px;align-items:stretch}
+#mood-split{position:relative;min-width:8px;cursor:col-resize;touch-action:none;border-radius:4px}
+#mood-split::after{content:"";position:absolute;left:3px;top:0;bottom:0;width:2px;border-radius:2px;background:#303846}
+#mood-split:hover,#mood-split:focus-visible{background:#243049;outline:none}
+#mood-split:hover::after,#mood-split:focus-visible::after{background:#7aa2f7}
+#mood-list{display:flex;flex-direction:column;min-height:0}#mood-editor #pad-wrap{margin:0;flex:1}#mood-editor #tag-pad,#mood-editor #dots{height:100%;min-height:236px}#mood-association{min-width:0;padding:10px;background:#11151c;border:1px solid var(--line);border-radius:10px}
+#mood-association .r{flex-wrap:wrap}#mood-association select{min-width:120px}
+#advanced .rule-field{display:grid;gap:4px;margin:6px 0}
+#advanced .rule-entry{display:flex;align-items:center;gap:6px;min-width:0}
+#advanced .rule-picker-field{position:relative;display:flex;flex:1;min-width:0}
+#advanced .rule-picker-field textarea{padding-right:36px}
+#advanced .rule-picker-field.missing-weight textarea{padding-right:54px}
+#advanced .rule-picker-arrow{position:absolute;right:4px;top:3px;display:grid;place-items:center;width:30px;height:32px;padding:0;background:transparent;border-color:transparent;color:var(--muted)}
+#advanced .rule-picker-arrow:hover:not(:disabled){color:var(--text);background:#283749}
+.rule-picker-arrow svg{width:14px;height:14px}
+.weight-marker{position:absolute;right:14px;color:#f2c46d;font-weight:700;pointer-events:none}
+#weight-input .weight-marker{right:38px;top:19px;transform:translateY(-50%)}
+#rule-picker{position:fixed;inset:auto;margin:0;padding:5px;overflow:auto;border:1px solid #526981;border-radius:9px;background:#161a21;color:var(--text);box-shadow:0 12px 30px #000a}
+#rule-picker button{display:block;width:100%;padding:5px 8px;text-align:left;overflow-wrap:anywhere}
+#advanced .rule-entry textarea{flex:1;min-width:0;width:0;min-height:38px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);color:inherit;font:inherit;line-height:1.4;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;box-sizing:border-box}
+#advanced .rule-undo,#advanced .rule-redo{flex:none;width:34px;padding:4px;color:var(--muted);background:#1c2732;border-color:var(--line);line-height:1}
+#advanced .rule-undo:hover:not(:disabled),#advanced .rule-redo:hover:not(:disabled){color:var(--text);background:#283749;border-color:#526981}
+#advanced .rule-undo:disabled,#advanced .rule-redo:disabled{opacity:.38;cursor:default}
+@media(max-width:700px){#profiles .r{grid-template-columns:repeat(4,minmax(0,1fr))}#profiles .profile-picker{grid-column:1/-1}#mood-editor{grid-template-columns:1fr;grid-template-rows:minmax(180px,var(--mood-left-fr,1fr)) 8px minmax(230px,1fr)}#mood-split{min-height:8px;cursor:row-resize}#mood-split::after{left:0;right:0;top:3px;bottom:auto;width:auto;height:2px}#dlg .hd{align-items:flex-start}#dlg .hd-tools{gap:5px;flex-wrap:wrap}}
+#map-settings input[type=range]{padding:0;border:0;background:none;accent-color:#7aa2f7}
+#group-notice{max-width:100%}
+header{position:relative;z-index:2}
+@keyframes stopPulse{
+  0%,100%{box-shadow:0 0 0 0 #d94b5300;border-color:#b83b43}
+  50%{box-shadow:0 0 0 4px #d94b5338;border-color:#f06c75}
+}
+#folder-actions #dlg-scan.stop{background:#5c1519;border:1px solid #d94b53;color:#ffe4e6;font-weight:600;animation:stopPulse 1.5s ease-in-out infinite}
+#folder-actions #dlg-scan.stop:hover{background:#7a1c22;border-color:#ef6b74;color:#fff}
+#folder-actions #dlg-scan.stop:focus-visible{outline:2px solid #ffb3b8;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){
+  #folder-actions #dlg-scan.stop{animation:none;box-shadow:none;border-color:#d94b53}
+}
+#dlg .lbl{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+#folder-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#folder-actions button{font-size:11px;padding:4px 8px;letter-spacing:0;text-transform:none}
+#folder-actions button{width:104px;height:28px;white-space:nowrap}
+#folder-actions #dlg-scan{color:#8cb5ff}
+#group-preview{background:#1c2732;border-color:var(--line);color:#f2d184}
+#group-preview:hover{background:#283749;border-color:#526981}
+#group-save,#reload-map,#rebuild-all{background:rgba(17,21,28,.8);border-color:var(--line);color:#f2c46d;backdrop-filter:none}
+#group-save:hover,#reload-map:hover,#rebuild-all:hover{background:#232a35;border-color:#526981}
+#mood-editor{margin-top:3px}
+#dlg-gear{background:none;border:0;padding:4px 8px;font-size:18px;line-height:1}
+ #map-settings{box-sizing:border-box;width:min(490px,calc(100vw - 24px));padding:20px 24px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;box-shadow:0 24px 60px #000b}
+ #map-settings::backdrop{background:#05070bcc}
+ #map-settings .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+ #map-settings h2{font-size:19px;color:#f2c46d;margin:0 0 3px}
+ #map-settings-close{width:32px;height:32px;flex:none;padding:0;line-height:1;border-radius:6px}
+#rebuild-all{color:#ff858b}
+#full-rebuild{color:#ff858b;border-color:#6b3439;background:#281a1d}
+#full-rebuild:hover{background:#3a2024;border-color:#a34b54}
+#rebuild-all.update-needed{animation:refreshPulse 1.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#rebuild-all.update-needed{animation:none;border-color:#7aa2f7}}
+ #map-settings .settings-section{padding-top:14px;margin-top:14px;border-top:1px solid var(--line)}
+ #map-settings .settings-section h3{margin:0 0 8px;color:var(--text);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+ #map-settings p{margin:0;color:var(--muted);font-size:12px;line-height:1.45}
+ .settings-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:5px 0}
+  .settings-row p{flex:1 1 215px}
+  .settings-row-action{display:grid;grid-template-columns:minmax(0,1fr) 138px;align-items:center;gap:8px 12px}
+  .settings-row-action p{min-width:0}
+  #map-settings .settings-row-action>button{width:138px}
+  @media(max-width:420px){.settings-row-action{grid-template-columns:minmax(0,1fr)}#map-settings .settings-row-action>button{width:100%}}
+ .settings-actions{display:flex;flex-wrap:wrap;gap:6px}
+ #map-settings .settings-row button{min-height:32px;margin:0;padding:5px 10px}
+ #map-settings #support-button,#header-support{background:linear-gradient(110deg,#56e5f3,#a8d7ff,#d3a6ff);background-size:200% 100%;color:#101629;border:1px solid #82ddf4;font-weight:700}
+ #map-settings #support-button:hover,#header-support:hover{background-position:100% 0;color:#101629}
+ .support-payment{background:linear-gradient(110deg,#c99438,#ffe39a,#d9a64a);background-size:200% 100%;color:#24190a;border:1px solid #e6bb65;font-weight:700;animation:support-shine 4s ease-in-out infinite}
+ .support-payment:hover{background-position:100% 0;box-shadow:0 0 18px #e6b75a55;color:#24190a}
+ #map-settings #support-button,#header-support{animation:support-shine 4s ease-in-out infinite,support-glow 2.8s ease-in-out infinite}
+ @keyframes support-glow{0%,100%{box-shadow:0 0 5px #38dff166}50%{box-shadow:0 0 14px 2px #3cdcf399,0 0 22px 4px #b950ef55}}
+ @keyframes support-shine{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+ #support-dialog{box-sizing:border-box;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:hidden;padding:14px 18px;background:radial-gradient(ellipse at top,#2b3038,var(--panel) 65%);color:var(--text);border:1px solid #675738;border-radius:16px;box-shadow:0 24px 60px #000b;text-align:left}
+ #support-dialog::backdrop{background:#05070bcc}
+ #support-dialog .support-back{display:block;margin:0 auto 6px 0;background:transparent;color:#f2c46d;border-color:var(--line)}
+ #support-dialog #support-frame{display:block;width:100%;height:min(520px,calc(100dvh - 112px));border:0;background:transparent}
+ #support-dialog :focus-visible{outline:2px solid #f2c46d;outline-offset:3px}
+ @media(prefers-reduced-motion:reduce){#map-settings #support-button,#header-support{animation:none}}
+ @media(max-width:420px){#support-dialog{padding:12px}}
+ #map-settings .danger{color:#ff999e;background:transparent;border-color:#71454e}
+ #map-settings .danger:hover{background:#322127;border-color:#a34b54}
+ #map-settings :focus-visible,#map-profiles button:focus-visible{outline:2px solid #f2c46d;outline-offset:2px}
+ #map-settings .opacity-control{display:flex;align-items:center;gap:8px;flex:1 1 145px}
+ #map-settings .settings-view-row{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 12px}
+ #map-settings #dynamic-filter{appearance:none;position:relative;box-sizing:border-box;width:38px;height:22px;margin:0;padding:0;border:1px solid #687386;border-radius:12px;background:#303846;cursor:pointer;transition:background .15s,border-color .15s}
+ #map-settings #dynamic-filter::before{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#c9d1df;transition:transform .15s,background .15s}
+ #map-settings #dynamic-filter:checked{background:#f2c46d;border-color:#f2c46d}
+ #map-settings #dynamic-filter:checked::before{transform:translateX(16px);background:#292217}
+ @media(max-width:360px){#map-settings .settings-view-row{grid-template-columns:minmax(0,1fr)} }
+ #map-settings input[type=range]{flex:1;min-width:0;accent-color:#f2c46d}
+ #op-value,#start-value{min-width:4ch;text-align:right}
+#map-profiles{position:relative;flex:1;min-width:0}
+ #map-profile-toggle{box-sizing:border-box;width:100%;color:#f2c46d;padding:4px 8px;font-size:11px}
+ #map-profile-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#a9c2ff;font-weight:400}
+ #map-profile-name[hidden]{display:none}
+#map-profile-menu{position:absolute;bottom:calc(100% + 8px);left:0;z-index:20;width:min(310px,75vw);max-height:45vh;overflow:auto;padding:8px;background:#19212e;border:1px solid #526981;border-radius:9px;box-shadow:0 10px 28px #000b}
+#map-profile-menu[hidden]{display:none}
+#saved-map-list{display:grid;gap:4px;margin:6px 0 8px}
+#saved-map-list .profile-row{display:flex;gap:4px}
+ #saved-map-list .profile-load,#saved-map-list input{flex:1;min-width:0}
+ #saved-map-list .profile-load{text-align:left;white-space:normal;overflow-wrap:anywhere}
+#saved-map-list .profile-delete svg{width:16px;height:16px;display:block}
+#saved-map-list button,#saved-map-save,#saved-map-update{font-size:11px;padding:5px 8px}
+#saved-map-save,#saved-map-update{color:#f2c46d}
+ #voice-key{display:flex;gap:12px;color:var(--muted);font-size:11.5px;padding:8px 0 0;margin-top:8px;border-top:1px solid var(--line)}
+ #voice-key .voice-key-item{display:inline-flex;align-items:center;gap:5px}
+ #voice-key .voice-marker{display:block;flex:none;width:9px;height:9px;background:currentColor}
+ #voice-key .voice-marker.circle{border-radius:50%}
+#map-import-dialog{width:min(560px,calc(100vw - 32px));max-height:85vh;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+#map-import-dialog::backdrop{background:#0008}
+#import-folders{display:grid;gap:6px;max-height:42vh;overflow:auto}
+#import-folders .src{display:grid;grid-template-columns:minmax(0,1fr) auto}
+#import-folders .p{overflow-wrap:anywhere}
+#import-folders .missing .p{color:#ff858b}
+#import-folders .missing .p::before{content:none}
+#map-import-dialog footer{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+#weight-row{display:grid!important;grid-template-columns:auto minmax(0,1fr) 30px;align-items:center;gap:10px;padding:5px;margin:5px 0}
+#weight-row input[type=range]{width:100%;min-width:0;margin:0;padding:0;border:0;background:none;accent-color:#7aa2f7}
+#weight-row output{text-align:right;font-variant-numeric:tabular-nums}
+#mood-editor{margin-bottom:6px}
+@supports (appearance:base-select){
+  #profiles select,#profiles select::picker(select){appearance:base-select}
+  #profiles select::picker(select){margin-top:6px;border:1px solid #526981;border-radius:10px;background:#19212e;box-shadow:0 10px 28px #000a;overflow:hidden}
+  #profiles option{padding:9px 12px;border-radius:6px;color:var(--text)}
+  #profiles option:hover,#profiles option:focus{background:#344760}
+  #profiles option:checked{color:#a9c2ff;background:#283849}
+}
+#dlg-log{margin-top:6px}
+#dlg .lbl .mini{font-size:11px;letter-spacing:0;text-transform:none;padding:3px 8px;border-radius:6px;color:#9fb4d4;background:#1b2434;border:1px solid #2a3140}
+#dlg .lbl .mini:hover{color:#fff;border-color:#3d5a86}
+#dlg .range{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:12px}
+#dlg .range input{flex:1;min-width:0;accent-color:#7aa2f7;padding:0;border:0;background:none}
+#dlg-moods{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.mood{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;background:#0d1117;border:1px solid #232936;border-radius:8px;padding:5px 8px}
+.mood input[type=color]{width:26px;height:26px;padding:0;border:1px solid #2a3140;border-radius:6px;background:none;cursor:pointer}
+.mood input[type=text]{min-width:0;padding:5px 8px;font-size:12.5px;border-radius:6px;background:#11151c;border:1px solid #232936}
+.mood label{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);white-space:nowrap;cursor:pointer}
+.mood input[type=checkbox]{accent-color:#7aa2f7;width:14px;height:14px;margin:0;padding:0}
+#dlg-src{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.src{display:flex;align-items:center;gap:8px;background:#0d1117;border:1px solid #232936;border-radius:8px;padding:7px 9px;font-size:12px}
+.src .p{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+.src .tag{font-size:10.5px;color:#8b97a8;border:1px solid #2a3140;border-radius:5px;padding:1px 5px;white-space:nowrap}
+.src button{background:none;border:0;color:#8b97a8;padding:2px 5px;font-size:14px;line-height:1}
+.src button:hover{color:#ff9aa5}
+.src button[data-editlib]{font-size:11px;color:#9fb4d4;border:1px solid #2a3140;border-radius:5px;padding:2px 7px}
+.src button[data-editextra]{font-size:11px;color:#9fb4d4;border:1px solid #2a3140;border-radius:5px;padding:2px 7px}
+.src button[data-editlib]:hover,.src button[data-editextra]:hover{color:#fff;border-color:#3d5a86;background:#1b2434}
+.src button[data-editlib]:disabled,.src button[data-editextra]:disabled{opacity:.6}
+.src.missing .p{color:#ff858b;direction:ltr}
+.src.missing .p::before{content:"(Not Found)\00a0\00a0\00a0";color:#ff858b}
+.src.missing .tag{border-color:#a74953;background:#321e23;color:#ff858b}
+.reload{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px}
+.reload[hidden]{display:none}
+#dlg-log{margin:6px 0 0;max-height:120px;overflow:auto;background:#0d1117;border:1px solid #232936;border-radius:8px;padding:8px;font:11px/1.45 ui-monospace,Consolas,monospace;color:#8fa3bd;white-space:pre-wrap}
+@media (max-width:860px){main{flex-direction:column}#split{display:none}#side{width:100%;height:48%;border-top:1px solid var(--line)}#mapwrap{min-height:46vh;padding:10px}#stage{inset:10px}#legend{max-width:180px}}
+header{padding:5px 14px;gap:12px;display:grid;grid-template-columns:min(306px,34vw) minmax(0,1fr)}.brand{min-width:0;display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px;align-items:center}.brand .brand-icon{grid-column:1;grid-row:1;width:40px;height:40px;object-fit:contain}.brand .brand-name{grid-column:2;grid-row:1;justify-self:center;width:min(100%,170px);max-height:32px;object-fit:contain}#now{display:block;position:relative;min-width:0;width:100%;max-width:none;margin:0;border:0;background:none;padding:0}
+#songtip{position:absolute;z-index:10;top:100%;left:0;width:max-content;max-width:min(420px,100%);padding:8px 11px;background:#11151cf5;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px #0006;visibility:hidden;pointer-events:none}
+@media(hover:hover){#now:hover #songtip{visibility:visible}}
+#songtip .t,#songtip .m{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:640px){header{grid-template-columns:minmax(0,1fr);gap:4px}header .brand{border:0}#transport{gap:5px}}
+#legenditems{max-height:28vh;overflow:auto}.guide{border-top:1px solid var(--line);padding-top:6px;margin-top:5px;font-size:11px;color:var(--muted)}#shape{right:auto;box-sizing:border-box;width:min(246px,calc(100% - 24px));gap:8px;flex-wrap:nowrap}#shape label{display:flex;align-items:center;gap:4px;color:#f2c46d}#recent{font-size:11px;padding:1px}
+.brand{border-right:1px solid var(--line);padding-right:14px}
+#header-support{flex:none;padding:6px 14px;border-radius:8px;white-space:nowrap}#header-support:focus-visible{outline:2px solid #f2c46d;outline-offset:2px}
+#transport{margin:0}#playbar{display:flex;align-items:center;gap:7px;min-width:0;flex:1}#seek-wrap{min-width:0;width:0}
+@media(max-width:480px){#transport{flex-wrap:wrap}#playbar{flex-basis:100%}#header-support{margin-left:auto}}
+#pp svg{width:14px;height:14px;fill:currentColor}#pp .pause,#pp[data-playing] .play{display:none}#pp[data-playing] .pause{display:block}
+.recent-picker{position:relative;white-space:nowrap;border:1px solid var(--line);border-radius:6px;background:var(--panel-2);padding:3px 7px}.recent-picker:hover{border-color:#a67e35}.recent-picker:focus-within{outline:2px solid var(--accent)}#recent{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#pad-wrap{position:relative;display:flex;background:#0d1117;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:6px 0}
+#hidden-mood-rows{position:absolute;z-index:2;inset:0;pointer-events:none}
+#hidden-mood-rows .hidden-row{position:absolute;left:1px;right:1px;height:28px;border-radius:4px;background:#080b10a8}
+#active-mood-highlight{position:absolute;z-index:3;left:1px;right:1px;height:28px;top:var(--active-mood-top,6px);box-sizing:border-box;border:1px solid #7aa2f7;border-radius:6px;box-shadow:0 0 6px #7aa2f755;pointer-events:none}
+#active-mood-highlight[hidden]{display:none}
+#tag-pad{flex:1;min-width:0;resize:none;color:inherit;background:transparent;border:0;padding:6px;font:14px/28px system-ui;white-space:pre;outline-offset:-2px}
+#tag-pad:focus{outline:1px solid #596273;outline-offset:-2px}
+#dots{position:relative;z-index:1;width:36px;overflow:hidden;height:236px;padding:6px 0;background:var(--panel-2)}#dots label{height:28px;display:grid;place-items:center}#dots label.active{background:#1d2a3a;border-radius:5px}#dots label.is-hidden input{filter:grayscale(1);opacity:.38}#dots input{cursor:pointer;width:16px;height:16px;border:0;padding:0;border-radius:50%;overflow:hidden;appearance:none;background:var(--dot)}#dots input::-webkit-color-swatch-wrapper{padding:0}#dots input::-webkit-color-swatch{border:0;border-radius:50%}
+#advanced{margin:6px 0 12px}#advanced label{display:block;margin:6px 0}#advanced input:not([type=checkbox]){width:100%}
+#playing-arc{position:absolute;pointer-events:none;width:40px;height:40px;margin:-20px;animation:orbit 2.5s linear infinite}
+#playing-arc{filter:drop-shadow(0 0 2px #ff831bc9) drop-shadow(0 0 4px #ff541580)}
+#playing-arc::before{content:"";display:block;width:100%;height:100%;background:conic-gradient(from 0deg,transparent 0deg 48deg,#ed431b00 48deg,#ed431b55 95deg,#ff5415ad 180deg,#ff991be6 275deg,#ffdf60 360deg);-webkit-mask:radial-gradient(circle closest-side,transparent 73%,#000 77.5% 86.5%,transparent 91%);mask:radial-gradient(circle closest-side,transparent 73%,#000 77.5% 86.5%,transparent 91%)}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#playing-arc{animation:none}}
+.brand{align-items:center}.brand img{grid-row:auto}#legend{background:rgba(17,21,28,.8);backdrop-filter:none}
+ #ops,#edits{position:absolute;bottom:var(--action-bottom,62px);display:flex;align-items:center;gap:5px}#ops{left:12px;flex-direction:column;align-items:center;gap:8px}#edits{left:158px}
+#edits[hidden],.map-progress[hidden]{display:none}#edits button,#edits select,.skip{height:30px;width:30px;padding:0;border-radius:50%;text-align:center}
+#group-tool{position:relative;display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:var(--panel-2)}#assign{position:absolute;inset:0;opacity:0;cursor:pointer}#group-tool:focus-within{outline:2px solid var(--accent);border-radius:50%}
+.map-progress{display:flex;align-items:flex-end;gap:4px;height:28px;line-height:1;font-size:18px;color:#ffd18c;white-space:nowrap}.map-progress i{display:block;flex:none;align-self:flex-end;box-sizing:border-box;width:6px;margin:0;background:currentColor;animation:meter .9s ease-in-out infinite alternate;transform-origin:50% 100%}
+.map-progress i:nth-child(1){height:9px}.map-progress i:nth-child(2){height:16px;animation-delay:.15s}.map-progress i:nth-child(3){height:24px;animation-delay:.3s}
+@keyframes meter{to{transform:scaleY(.5)}}#ops.active #settings{box-shadow:0 0 9px #ffaa54aa}
+ @media(prefers-reduced-motion:reduce){.map-progress i{animation:none}}
+@media(min-width:641px){header{grid-template-columns:var(--brand-width,236px) minmax(0,1fr)}}
+#settings,#group-save,#reload-map,#rebuild-all{width:138px;height:36px;padding:6px 14px;font-size:13px;white-space:nowrap}#settings{color:#f2c46d}
+#edits #group-tool:hover,#edits #group-tool[aria-expanded="true"]{background:#26344a;border-color:var(--accent)}
+#edits #group-tool[aria-expanded="true"]{box-shadow:0 0 0 2px #7aa2f750;animation:group-selected 1.6s ease-in-out infinite}
+@keyframes group-selected{50%{box-shadow:0 0 0 4px #7aa2f725,0 0 10px #7aa2f750}}
+@media(prefers-reduced-motion:reduce){#edits #group-tool[aria-expanded="true"]{animation:none}}
+#mood-options button:hover{background:#34425a}
+@keyframes refreshPulse{50%{box-shadow:0 0 8px #7aa2f7;border-color:#7aa2f7}}
+#group-save.update-needed,#reload-map.update-needed{animation:refreshPulse 1.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){#group-save.update-needed,#reload-map.update-needed{animation:none}}
+#group-save.rebuilding,#reload-map.rebuilding{color:#ff858b}
+#shape,#settings,#edits button{background:rgba(17,21,28,.8);backdrop-filter:none}
+.skip svg{width:14px;height:14px;vertical-align:middle}
+#focus-map svg,#fit-map svg{width:24px;height:24px;pointer-events:none}
+#count-box{position:absolute;right:12px;bottom:12px;display:grid;justify-items:end;gap:8px}#count-box #count{position:static}
+#count-buttons{display:flex;align-items:center;gap:8px}
+#info-toggle{width:30px;height:30px;padding:0;color:#c5d6ff;font-weight:700;background:#11151ce6}
+#info-toggle svg{width:20px;height:20px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#info-toggle:hover,#info-toggle[aria-expanded="true"]{background:#243049;border-color:#536991}
+#map-info{position:absolute;z-index:10;right:0;bottom:calc(100% + 8px);box-sizing:border-box;width:min(360px,calc(100cqw - 24px));max-height:60vh;overflow:auto;padding:12px;background:#161a21;border:1px solid #384152;border-radius:12px;box-shadow:0 12px 32px #0009;color:var(--text);font-size:12px;line-height:1.5}
+#map-info[hidden]{display:none}
+#map-info h2{margin:0;font-size:14px}
+#map-info p{margin:8px 0;color:var(--muted)}
+#map-info .mouse-guide{display:grid;gap:4px;margin:8px 0;color:var(--muted)}
+#map-info .mouse-row{display:flex;align-items:center;gap:8px;min-height:26px}
+#map-info .mouse-row svg{width:32px;height:26px;flex:none;fill:none;stroke:#aab8cf;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#map-info .mouse-row svg .highlight{stroke:#7aa2f7}
+#map-info .mouse-row svg text{fill:#7aa2f7;stroke:none;font:700 8px sans-serif}
+#map-info .gesture-icons{display:inline-flex;align-items:center;gap:2px;flex:none}
+#map-info .gesture-icons .gesture-modifier{font:inherit;color:inherit}
+#map-info .gesture-guide{cursor:help}
+#map-info .gesture-guide:focus-visible{outline:2px solid #7aa2f7;outline-offset:2px;border-radius:4px}
+#map-info .info-heading{display:flex;align-items:center;justify-content:space-between}
+#info-close{padding:2px 7px;font-size:16px;line-height:1.2}
+#quick-toggle{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;background:#11151ce6;color:#c5d6ff;font-size:12px;font-variant-numeric:tabular-nums}
+#quick-toggle svg{width:16px;height:16px;flex:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;pointer-events:none}
+#quick-toggle:hover,#quick-toggle[aria-expanded="true"]{background:#243049;border-color:#536991}
+#quick-list{position:absolute;z-index:10;right:0;bottom:calc(100% + 8px);width:min(360px,calc(100cqw - 24px));max-height:min(350px,38vh);display:flex;flex-direction:column;background:#161a21;border:1px solid #384152;border-radius:12px;box-shadow:0 12px 32px #0009;overflow:hidden}
+#quick-list[hidden]{display:none}
+.quick-list-heading,.quick-list-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px}
+.quick-list-heading{border-bottom:1px solid var(--line)}
+.quick-list-heading h2{margin:0;font-size:14px}
+#quick-copy{margin-left:auto;padding:4px 8px;font-size:12px}
+#quick-copy:disabled{opacity:.5;cursor:default}
+.quick-list-actions{border-top:1px solid var(--line)}
+.quick-list-actions[hidden]{display:none}
+.quick-list-actions button{padding:4px 8px;font-size:12px}
+.quick-list-actions button:disabled{opacity:.5;cursor:default}
+#quick-tooltip{position:fixed;z-index:100;max-width:min(300px,calc(100vw - 24px));padding:8px 10px;background:#0b0e13f2;border:1px solid #7aa2f7;border-radius:10px;box-shadow:0 10px 30px #0008;color:var(--text);font-size:12px;pointer-events:none}
+#quick-tooltip[hidden]{display:none}
+#quick-tooltip .h{display:flex;align-items:center;gap:7px;font-weight:600;margin-bottom:3px}
+#quick-tooltip .h i{width:9px;height:9px;border-radius:50%;flex:none}
+#quick-tooltip .r{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quick-close{padding:2px 7px;font-size:16px;line-height:1.2}
+#quick-tracks{overflow:auto;overscroll-behavior:contain}
+#quick-empty{margin:0;padding:12px;color:var(--muted);font-size:12px}
+#quick-tracks .row{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 21px}
+#quick-tracks input{flex:none;accent-color:var(--accent)}
+.quick-play{flex:1;min-width:0;padding:5px 7px;background:transparent;border-color:transparent;text-align:left;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#focus-map,#fit-map{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--muted)}
+#fullscreen-map{position:absolute;z-index:8;top:12px;right:60px;display:grid;place-items:center;width:40px;height:40px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--muted)}
+#fullscreen-map[hidden]{display:none}
+#fullscreen-map svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#fullscreen-map .fullscreen-exit,#fullscreen-map[aria-pressed="true"] .fullscreen-enter{display:none}
+#fullscreen-map[aria-pressed="true"] .fullscreen-exit{display:block}
+#fullscreen-map:hover,#fullscreen-map:focus-visible{border-color:#52627a;background:#202733;color:var(--accent)}
+#fullscreen-map:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#toggle-side{position:absolute;z-index:8;top:12px;right:12px;display:grid;place-items:center;width:40px;height:40px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--muted)}
+#toggle-side[hidden]{display:none}
+#toggle-side svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#toggle-side .side-show,#toggle-side[aria-pressed="true"] .side-hide{display:none}
+#toggle-side[aria-pressed="true"] .side-show{display:block}
+#toggle-side:hover,#toggle-side:focus-visible{border-color:#52627a;background:#202733;color:var(--accent)}
+#toggle-side:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body.side-panel-hidden #side,body.side-panel-hidden #split{display:none!important}
+#focus-map:hover,#focus-map:focus-visible,#fit-map:hover,#fit-map:focus-visible{border-color:#52627a;background:#202733;color:var(--accent)}
+#focus-map:focus-visible,#fit-map:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#mood-options{position:absolute;left:0;bottom:calc(100% + 6px);width:max-content;max-width:75vw;max-height:35vh;overflow:auto;background:#141921;border:1px solid var(--line);border-radius:8px;padding:4px;z-index:4}
+#mood-options button{width:100%;height:auto;display:flex;align-items:center;gap:8px;padding:5px 8px;border:0;border-radius:5px;text-align:left}
+#mood-options i,#context-mood-options i{width:9px;height:9px;flex:none;border-radius:50%}#mood-options [aria-pressed=true],#context-mood-options [aria-pressed=true]{background:#303849}
+@container(max-width:540px){#count-box{bottom:calc(var(--action-bottom,62px) + 40px)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img class="brand-icon" src="../../templates/icons/Sogravis%20Map.png" alt=""><img class="brand-name" src="../../templates/icons/Sogravis%20Map%20-%20Name.png" alt="Sogravis Map"></div>
+  <div id="now">
+    <div id="songtip" role="tooltip"><div class="t" id="nowtitle">Pick a dot or a row</div>
+    <div class="m" id="nowmeta"></div></div>
+    <div id="transport">
+      <div id="playbar"><button id="previous" class="skip" aria-label="Previous track"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 3h2v10H3z M13 3 6 8l7 5z"/></svg></button><button id="pp" aria-label="Play" aria-describedby="songtip"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="play" d="M5 2.5 14 8 5 13.5Z"/><path class="pause" d="M3 2h4v12H3z M9 2h4v12H9z"/></svg></button>
+      <button id="next" class="skip" aria-label="Next track"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M11 3h2v10h-2z M3 3l7 5-7 5z"/></svg></button><span id="seek-wrap"><input id="seek" type="range" min="0" max="0" step="0.1" value="0" aria-label="Seek"><button id="seek-marker" type="button" role="slider" tabindex="0" aria-label="Default playback start point" aria-valuemin="0" aria-valuemax="90" aria-valuenow="0" title="Drag to set the default playback start point"></button></span></div>
+      <span id="time">0:00 / 0:00</span>
+      <input id="vol" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+      <label class="auto" title="Play the selected track and move to the next when it ends"><input type="checkbox" id="autoplay"> Autoplay</label>
+      <button id="header-support" type="button">Support me</button>
+    </div>
+  </div>
+  <audio id="player" preload="metadata"></audio>
+</header>
+<main>
+  <div id="mapwrap">
+    <div id="stage">
+      <div id="map-notice" role="status" aria-live="polite" hidden></div>
+      <canvas id="cv"></canvas>
+      <button id="toggle-side" type="button" aria-label="Hide track panel" title="Hide track panel" aria-pressed="false">
+        <svg class="side-hide" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM15 4v16M16 10l2 2-2 2"/></svg>
+        <svg class="side-show" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM15 4v16M18 10l-2 2 2 2"/></svg>
+      </button>
+      <button id="fullscreen-map" type="button" aria-label="Enter fullscreen map" title="Enter fullscreen map" aria-pressed="false" hidden>
+        <svg class="fullscreen-enter" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+        <svg class="fullscreen-exit" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h5V4M15 4v5h5M20 15h-5v5M9 20v-5H4"/></svg>
+      </button>
+      <i id="playing-arc" aria-hidden="true" hidden></i>
+       <details id="legend" open><summary>Moods</summary><div id="legenditems"></div></details>
+      <div id="shape">
+         <div id="map-profiles"><button id="map-profile-toggle" aria-label="Saved maps" aria-expanded="false" aria-controls="map-profile-menu"><span>Saved maps ▾</span><strong id="map-profile-name" hidden></strong></button><div id="map-profile-menu" hidden><strong>Saved maps</strong><div id="saved-map-list"></div><button id="saved-map-update" hidden>Update current saved map</button><button id="saved-map-save">Save current map as…</button></div></div>
+        <label class="recent-picker"><span id="recent-value"></span> | <span id="recent-count"></span> ▾<select id="recent" aria-label="New track highlight window"><option value="0">Off</option><option value="1">1 update</option><option value="2">2 updates</option><option value="3">3 updates</option><option value="4">4 updates</option><option value="5">5 updates</option></select></label>
+      </div>
+      <div id="ops"><span id="busy" class="map-progress" hidden><i></i><i></i><i></i><output id="progress"></output></span><button id="reload-map" title="Apply mood edits and update the map"><span class="map-action-label">Update Map</span></button><button id="settings">Control Panel</button></div>
+      <div id="edits" role="toolbar" aria-label="Loaded track edits" hidden><button id="voice-edit"></button><button id="group-tool" aria-label="Assign Mood" aria-expanded="false" aria-controls="mood-options">♫</button><div id="mood-options" role="group" aria-label="Moods" hidden></div><button id="restore" aria-label="Restore detected vocals and group" title="Restore detected vocals and group">↻</button></div>
+      <div id="count-box">
+        <div id="count-buttons"><button id="info-toggle" type="button" aria-label="Map information" title="Map information" aria-expanded="false" aria-controls="map-info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v6m0-9h.01"/></svg></button>
+        <button id="quick-toggle" type="button" aria-label="Quick List (0)" title="Quick List" aria-expanded="false" aria-controls="quick-list">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="none" d="M6 4h8M6 8h8M6 12h8"/><circle cx="2.5" cy="4" r="1.1" fill="#68d9f7" stroke="none"/><circle cx="2.5" cy="8" r="1.1" fill="#7aa2f7" stroke="none"/><circle cx="2.5" cy="12" r="1.1" fill="#bc8bfa" stroke="none"/></svg>
+          <span id="quick-count">(0)</span>
+        </button></div>
+        <section id="map-info" aria-labelledby="map-info-title" hidden>
+          <div class="info-heading"><h2 id="map-info-title">Map information</h2><button id="info-close" type="button" aria-label="Close map information">×</button></div>
+          <p>Select a mood to filter. Nearby dots sound similar.</p>
+          <div class="mouse-guide">
+            <div class="mouse-row gesture-guide" tabindex="0" role="group" aria-label="Map zoom controls" aria-describedby="gesture-help" title="Scroll to zoom. Hold Alt and drag with the left button up to zoom in or down to zoom out.">
+              <span class="gesture-icons" aria-hidden="true">
+                <svg viewBox="0 0 32 26"><rect x="9" y="1" width="16" height="24" rx="8"/><circle class="highlight" cx="17" cy="7" r="1.7"/><path class="highlight" d="M4 6v14M2 8l2-2 2 2M2 18l2 2 2-2"/></svg>
+                <span class="gesture-modifier">/ alt+</span>
+                <svg viewBox="0 0 32 26"><rect x="9" y="1" width="16" height="24" rx="8"/><circle class="highlight" cx="13" cy="6" r="2"/><path class="highlight" d="M4 6v14M2 8l2-2 2 2M2 18l2 2 2-2"/></svg>
+              </span>
+              <span>Scroll / Alt + drag to zoom</span>
+              <span id="gesture-help" hidden>Scroll to zoom. Hold Alt and drag with the left button up to zoom in or down to zoom out.</span>
+            </div>
+            <div class="mouse-row"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M16 1a8 8 0 0 1 9 8v8a8 8 0 0 1-16 0v-4M17 7v4"/><circle class="highlight" cx="10" cy="4" r="2"/></svg><span>Left- or middle-drag to move the map</span></div>
+            <div class="mouse-row"><svg viewBox="0 0 32 26" aria-hidden="true"><path d="M16 1a8 8 0 0 1 9 8v8a8 8 0 0 1-16 0v-4M17 7v4"/><circle class="highlight" cx="10" cy="4" r="2"/><text x="23" y="7">×2</text></svg><span>Double-click empty space to fit the map</span></div>
+          </div>
+          <p>↑ / ↓ browse tracks. Spacebar plays or pauses. / opens search. 0–9 jumps to 0–90% of the loaded track.</p>
+          <div id="voice-key" aria-label="Track symbols"><span class="voice-key-item"><span class="voice-marker square" aria-hidden="true"></span>Vocals</span><span class="voice-key-item"><span class="voice-marker circle" aria-hidden="true"></span>Instrumental</span></div>
+        </section>
+        <section id="quick-list" aria-labelledby="quick-title" hidden>
+          <div class="quick-list-heading"><h2 id="quick-title">Quick List</h2><button id="quick-copy" type="button" disabled>Copy to Clipboard</button><button id="quick-close" type="button" aria-label="Close Quick List">×</button></div>
+          <p id="quick-empty">Right-click a track and choose Add to Quick List.</p>
+          <div id="quick-tracks"></div>
+          <div class="quick-list-actions" id="quick-actions" hidden>
+            <label><input id="quick-select-all" type="checkbox"> Select all</label>
+            <button id="quick-remove" type="button" disabled>Remove selected</button>
+          </div>
+        </section>
+        <div id="quick-tooltip" role="tooltip" aria-hidden="true" hidden><div class="title"></div><div class="detail"></div></div>
+        <div id="count" role="status"></div>
+      </div>
+      <div id="tip"></div>
+    </div>
+  </div>
+  <div id="split" role="separator" aria-orientation="vertical" aria-label="Resize the map and the list" aria-valuemin="280" aria-valuenow="390" tabindex="0" title="Drag to resize, double-click to reset"></div>
+  <div id="side">
+    <div id="changed" hidden>
+      <span id="changed-message">Changes have been detected — run <b>Scan</b> to update your library map.</span>
+      <button id="changed-scan">Update Map</button>
+    </div>
+    <div id="controls">
+      <div class="r"><button id="focus-map" title="Focus selected track" aria-label="Focus selected track"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg></button><button id="fit-map" title="Fit the full map" aria-label="Fit the full map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/><circle cx="12" cy="12" r="3"/></svg></button><div class="qwrap"><input id="q" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search title or folder…" aria-label="Search"><button id="qclear" aria-label="Clear search" title="Clear search">×</button></div></div>
+      <div class="r">
+        <select id="voc" aria-label="Vocal filter">
+          <option value="all">Vocals + instrumental</option>
+          <option value="vocals">Vocals only</option><option value="instrumental">Instrumental only</option><option value="new">New only</option>
+        </select>
+        <select id="sort" aria-label="Sort"></select>
+      </div>
+
+    </div>
+    <div id="list"></div>
+    <div id="empty">No tracks match the current filters. <button id="clear">Clear filters</button></div>
+  </div>
+</main>
+<dialog id="reset-confirm" aria-labelledby="reset-confirm-title" aria-describedby="reset-confirm-description">
+  <h2 id="reset-confirm-title"></h2>
+  <p id="reset-confirm-description"></p>
+  <p id="reset-warning" class="warning">This change cannot be undone.</p>
+  <label id="profile-name-field" hidden>Profile name <input id="profile-name" maxlength="48"></label>
+  <div class="actions"><button id="reset-cancel" type="button">Cancel</button><button id="reset-confirm-button" class="confirm" type="button">Confirm</button></div>
+</dialog>
+<div id="notifications"><span id="group-notice" role="status" hidden></span><span id="switch-notice" role="status" aria-live="polite" hidden></span><div id="toast" role="status" aria-live="polite"></div></div>
+<div id="menu" role="menu" aria-label="Track actions"></div>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-title" aria-hidden="true">
+  <div class="card">
+    <div class="hd">
+      <div class="heading"><h2 id="dlg-title">Control Panel</h2><div id="dlg-state" class="state">–</div></div>
+      <div class="hd-tools"><button id="dlg-scan" title="Stop the running map operation" hidden>Stop</button><span id="dlg-busy" class="map-progress" hidden><i></i><i></i><i></i><output id="dlg-progress"></output></span><button id="rebuild-all" title="Recalculate all coordinates while reusing valid audio analysis"><span class="map-action-label">Smart Rebuild</span></button><button id="group-save" title="Apply current mood edits and refresh scores; preserve coordinates"><span class="map-action-label">Update Map</span></button><button id="dlg-gear" aria-label="Map settings" title="Map settings">⚙</button><button id="dlg-x" aria-label="Close Control Panel">×</button></div>
+    </div>
+    <div class="acts">
+      <button id="dlg-retry" hidden>Retry connection</button>
+    </div>
+    <div class="lbl"><span>Libraries</span><span id="folder-actions"><button id="dlg-add">Add folder…</button><button id="dlg-out">Open CSV folder</button></span></div>
+    <div id="dlg-src"></div>
+    <div id="dlg-note" class="note" hidden>Changes have been detected — press <b>Scan</b> to update your library map.</div>
+    <div id="profiles"></div>
+    <div hidden><button id="dlg-mood-reset" class="danger">Reset Moods</button><button id="export-moods" title="Export moods CSV" aria-label="Export moods CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></button></div>
+    <div id="mood-list-heading"><label for="tag-pad" class="hint">Up to 50 moods, one per line. Select one to edit its rules; click its dot to change colour.</label><span id="mood-count" role="status">Active Moods 0/0</span></div>
+    <details id="mood-guide" class="guide"><summary>How mood rules work</summary><p>Mood weights use Essentia’s audio labels. Higher positive weights make a label count more toward the mood; they are not percentages. Genres or styles and filename keywords are optional. Keywords match the track name, never its folder. “Show on map” controls whether the mood appears in the map legend. Use Update Map to apply your edits.</p></details>
+    <div id="mood-editor"><div id="mood-list">
+    <div id="pad-wrap"><div id="hidden-mood-rows" aria-hidden="true"></div><div id="active-mood-highlight" aria-hidden="true" hidden></div><div id="dots"></div><textarea id="tag-pad" rows="8" wrap="off" spellcheck="false"></textarea></div></div>
+    <div id="mood-split" role="separator" aria-label="Resize mood list and editor" aria-orientation="vertical" aria-valuemin="25" aria-valuemax="75" aria-valuenow="50" tabindex="0" title="Drag to resize, double-click to reset"></div>
+    <div id="mood-association"><div id="advanced"><label class="rule-show"><input type="checkbox" id="rule-show"> Show on map</label>
+      <div class="rule-field"><label for="rule-genres">Genres or styles <span class="hint">(optional)</span></label><span class="rule-entry"><span class="rule-picker-field"><textarea id="rule-genres" rows="1" spellcheck="false"></textarea><button type="button" class="rule-picker-arrow" id="pick-genres" aria-label="Choose genres or styles" aria-controls="rule-picker" aria-expanded="false"></button></span><button type="button" class="rule-undo" data-rule="genres" title="Undo: remove the last genre or style" aria-label="Undo: remove the last genre or style">↶</button><button type="button" class="rule-redo" data-rule="genres" title="Redo: restore a removed genre or style" aria-label="Redo: restore a removed genre or style">↷</button></span></div>
+      <div class="rule-field"><label for="rule-keywords">Filename keywords <span class="hint">(optional)</span></label><span class="rule-entry"><textarea id="rule-keywords" rows="1" wrap="soft" spellcheck="false"></textarea><button type="button" class="rule-undo" data-rule="keywords" title="Undo: remove the last filename keyword" aria-label="Undo: remove the last filename keyword">↶</button><button type="button" class="rule-redo" data-rule="keywords" title="Redo: restore a removed filename keyword" aria-label="Redo: restore a removed filename keyword">↷</button></span></div>
+      <div class="rule-field"><label for="rule-labels">Mood weights (calm:1, soft:0.8)</label><span class="rule-entry"><span class="rule-picker-field" id="weight-input"><textarea id="rule-labels" rows="1" spellcheck="false"></textarea><span class="weight-marker" aria-hidden="true" hidden>*</span><button type="button" class="rule-picker-arrow" id="pick-labels" aria-label="Choose a mood label" aria-controls="rule-picker" aria-expanded="false"></button></span><span id="weight-hint" hidden>No positive mood weight added yet.</span><button type="button" class="rule-undo" data-rule="labels" title="Undo: remove the last mood weight" aria-label="Undo: remove the last mood weight">↶</button><button type="button" class="rule-redo" data-rule="labels" title="Redo: restore a removed mood weight" aria-label="Redo: restore a removed mood weight">↷</button></span></div>
+      <div id="rule-picker" popover role="region" aria-label="Available Essentia labels"></div>
+    </div>
+    <label id="weight-row">Weight <input id="label-weight" type="range" min="0" max="1" step="0.1" value="1" aria-label="Weight for the next selected mood label"><output id="weight-value">1.0</output></label>
+    </div></div>
+    <div id="dlg-reload" class="reload" hidden><span id="dlg-reload-message" hidden>Map update complete.</span><span id="group-status" role="status"></span><span id="folder-status" role="status" hidden></span></div>
+  </div>
+</div>
+<dialog id="map-settings" aria-labelledby="map-settings-title">
+  <div class="hd"><div><h2 id="map-settings-title">Map Settings</h2><p>Adjust the view, transfer your map, or manage analysis.</p></div><button id="map-settings-close" aria-label="Close map settings">×</button></div>
+  <section class="settings-section">
+    <div class="settings-row settings-view-row"><label for="zone-op">Zone label opacity</label><div class="opacity-control"><input id="zone-op" type="range" min="0" max="100" step="5"><output id="op-value" for="zone-op"></output></div></div>
+    <div class="settings-row settings-view-row"><label for="start-position">Default track start</label><div class="opacity-control"><input id="start-position" type="range" min="0" max="90" step="10" value="0"><output id="start-value" for="start-position">0%</output></div></div>
+    <div class="settings-row settings-view-row" title="Filters tracks in the side panels by the current view."><label for="dynamic-filter">Dynamic Filtering</label><input id="dynamic-filter" type="checkbox" checked aria-label="Dynamic Filtering" title="Filters tracks in the side panels by the current view."></div>
+  </section>
+  <section class="settings-section"><h3>Map files</h3>
+    <div class="settings-row"><p>Transfer your map without copying the audio files.</p><div class="settings-actions"><button id="export-map">Export Map</button><button id="import-map">Import Map</button></div></div>
+     <div class="settings-row settings-row-action"><p>Open Sogravis Map from your Windows desktop.</p><button id="desktop-shortcut">Create Shortcut</button></div>
+  </section>
+  <section class="settings-section"><h3>Maintenance (Danger Zone)</h3>
+     <div class="settings-row settings-row-action"><p>Restore detected moods and vocal labels for all tracks.</p><button id="dlg-reset-edits" class="danger">Reset User Edits</button></div>
+     <div class="settings-row settings-row-action"><p>Reanalyze all audio and recalculate every coordinate. Tracks may move, and this can take a while.</p><button id="full-rebuild" class="danger">Full Rebuild</button></div>
+  </section>
+  <section class="settings-section" aria-labelledby="settings-support-title"><h3 id="settings-support-title">Support</h3>
+    <div class="settings-row settings-row-action"><p id="support-description">Enjoying Sogravis Map? Support my future projects.</p><button id="support-button" type="button" aria-describedby="support-description">Support me</button></div>
+  </section>
+  <section class="settings-section" aria-labelledby="settings-credits-title"><h3 id="settings-credits-title">Credits</h3>
+    <p>Sogravis Map uses models from <a href="https://essentia.upf.edu/index.html" target="_blank" rel="noopener">Essentia</a>, created by <a href="https://www.upf.edu/web/mtg/home" target="_blank" rel="noopener">MTG</a> and shared under the CC BY-NC-SA license.</p>
+  </section>
+  <input id="import-map-file" type="file" accept=".json,application/json" hidden>
+</dialog>
+<dialog id="support-dialog" aria-label="Support Sogravis Map">
+  <button type="button" class="support-back" id="support-back">← Back to Settings</button>
+  <iframe id="support-frame" title="Support Sogravis Map and payment options" src="__SUPPORT_PAGE__"></iframe>
+</dialog>
+<dialog id="map-import-dialog" aria-labelledby="import-map-title">
+  <h2 id="import-map-title">Import Map</h2>
+  <p>Choose where these tracks are stored on this PC. Multiple original folders can point to the same destination.</p>
+  <div id="import-folders"></div>
+  <p id="import-map-status" role="status"></p>
+  <footer><button id="cancel-map-import" title="Close without changing the current map">Cancel</button><button id="apply-map-import" title="Replace the current map with the matching tracks from this archive">Import matching tracks</button></footer>
+</dialog>
+<script>
+const DATA = __DATA__;
+const T = DATA.tracks, MOODS = DATA.moods, COLORS = DATA.colors;
+const ZONES = DATA.zones || [];
+const SOURCE = {essentia: "Essentia/MTG labels", clap: "CLAP fallback labels", mixed: "mixed labels"}[DATA.source];
+const API_PARAM = new URLSearchParams(location.search).get("api") || "";
+let API = API_PARAM || DATA.api || "";
+let apiOk = false, apiWhy = "no local server answered - start.bat starts it";
+// The server takes the first free port in this range (server.py `bind_server`),
+// so a map or tab opened without ?api= can still find it. Order: the link it was
+// opened with, the last address that worked, then the range.
+const PORTS = [8765, 8766, 8767, 8768, 8769, 8770, 8771, 8772, 8773, 8774];
+let apiCheckedAt = 0, apiWait = null;
+async function answers(url){
+  try {
+    const r = await fetch(url + "/api/status", {cache: "no-store"});
+    if (!r.ok) return false;
+    const d = await r.json();
+    return d && d.app === "music-explorer";   // not some other dev server
+  } catch (e) { return false; }
+}
+async function findApi(){
+  if (API && await answers(API)) return API;
+  let saved = "";
+  try { saved = localStorage.getItem("clapApi") || ""; } catch (e) {}
+  if (saved && saved !== API && await answers(saved)) return saved;
+  for (const p of PORTS){
+    const url = "http://127.0.0.1:" + p;
+    if (url === API || url === saved) continue;
+    if (await answers(url)) return url;
+  }
+  return "";
+}
+async function probeApi(){
+  if (apiWait) return apiWait;      // join the probe that is already running
+  if (!apiOk && apiCheckedAt && Date.now() - apiCheckedAt < 2000) return false;
+  apiWait = (async () => {
+    let found = "";
+    try { found = await findApi(); }
+    finally { apiCheckedAt = Date.now(); }
+    apiOk = !!found;
+    if (found){
+      API = found;
+      try { localStorage.setItem("clapApi", found); } catch (e) {}
+      apiWhy = "";
+    } else {
+      apiWhy = API ? "nothing answered at " + API : "no local server answered - start.bat starts it";
+    }
+    return apiOk;
+  })();
+  try { return await apiWait; } finally { apiWait = null; }
+}
+probeApi();
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const short = (s, n) => s.length > n ? s.slice(0, n - 1) + "…" : s;
+
+/* ---------- moods: page-level rename / recolour / hide ----------
+   The CSV keeps its canonical mood names. This layer only changes how they are
+   drawn and filtered, and it lives in localStorage, so a rescan never loses it. */
+const MOOD_KEY = "sogravisGroupVisibility";
+const MOOD_BASE = MOODS.map(m => ({key: m, label: m, color: COLORS[m] || "#8a93a5"}));
+const MOOD = (() => {
+  const cfg = {};
+  MOOD_BASE.forEach(d => { cfg[d.key] = {label: d.label, color: d.color, hidden: false}; });
+  try {
+    const saved = JSON.parse(localStorage.getItem(MOOD_KEY) || "null");
+    if (saved && typeof saved === "object") MOOD_BASE.forEach(d => {
+      const s = saved[DATA.groups.find(g=>g.name===d.key)?.id];
+      if (!s) return;
+      if (typeof s.label === "string" && s.label.trim()) cfg[d.key].label = s.label.trim();
+      if (/^#[0-9a-f]{6}$/i.test(String(s.color || ""))) cfg[d.key].color = s.color;
+      if (typeof s.hidden === "boolean") cfg[d.key].hidden = s.hidden;
+    });
+  } catch (e) {}
+  return cfg;
+})();
+const moodLabel = m => (MOOD[m] && MOOD[m].label) || m;
+const moodColor = m => (MOOD[m] && MOOD[m].color) || "#8a93a5";
+const moodHidden = m => !!(MOOD[m] && MOOD[m].hidden);
+const hasUngrouped = T.some(t => t.best_tag === "Ungrouped");
+const moodShown = () => MOODS.filter(m => !moodHidden(m));
+function saveMoods(){
+  try { localStorage.setItem(MOOD_KEY, JSON.stringify(Object.fromEntries(DATA.groups.map(g=>[g.id,{hidden:MOOD[g.name].hidden}])))); } catch (e) {}
+}
+const colorOf = t => moodColor(t.tags[0]);
+const tagText = t => t.tags.map(moodLabel).join(", ");
+
+/* ---------- zone name opacity (80% transparent by default) ---------- */
+const ZONE_KEY = "sogravisZoneOpacity";
+let zoneAlpha = 0.8;
+try {
+  const v = parseFloat(localStorage.getItem(ZONE_KEY));
+  if (v === v && v >= 0 && v <= 1) zoneAlpha = v;
+} catch (e) {}
+
+let recent = 3;
+try { const saved = localStorage.getItem("sogravisRecent"); if (["0","1","2","3","4","5"].includes(saved)) recent = +saved; } catch {}
+const isNew = t => t.addition_age > 0 && t.addition_age <= recent;
+$("recent").value = String(recent);
+$("recent").onchange = e => { recent = +e.target.value; try {localStorage.setItem("sogravisRecent", String(recent));} catch {} if (!recent && S.voc==="new") S.voc=$("voc").value="all"; refresh(); };
+const detail = t => {
+  const bits = [t.vocals, tagText(t)]; if(Object.keys(t.override||{}).length)bits.push("edited");
+  if (isNew(t)) bits.push("new");
+  if (t.genre) bits.push(t.genre);
+  if (t.fg) bits.push("from file name: " + t.fg);
+  if (t.voice_prob !== null && t.voice_prob !== undefined) bits.push("voice " + Math.round(t.voice_prob * 100) + "%");
+  bits.push(t.folder);
+  return bits.join(" · ");
+};
+const S = {q:"", voc:"all", tag:null, sort:"title", cur:-1, hover:-1, order:[], menu:-1};
+const view = {k:1, ox:0, oy:0};
+const ZOOM_MIN = 0.05, ZOOM_MAX = 30;
+let drag = null, zoomFrame = 0, zoomTarget = 1, zoomAnchor = null, zoomTime = null;
+let lastZoomListUpdate = 0, suppressDoubleClick = false;
+const cv = $("cv"), ctx = cv.getContext("2d");
+let dpr = window.devicePixelRatio || 1;
+const DYNAMIC_FILTER_KEY = "sogravisDynamicFiltering";
+let dynamicFiltering = true;
+try { dynamicFiltering = localStorage.getItem(DYNAMIC_FILTER_KEY) !== "false"; } catch {}
+$("dynamic-filter").checked = dynamicFiltering;
+$("dynamic-filter").onchange = e => {
+  dynamicFiltering = e.target.checked;
+  try { localStorage.setItem(DYNAMIC_FILTER_KEY, String(dynamicFiltering)); } catch {}
+  renderList();
+};
+
+
+function visible(t){
+  if (moodHidden(t.tags[0])) return false;
+  if (S.q) {
+    const words = S.q.normalize("NFKC").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const filename = String(t.path || t.title || "").replace(/^.*[\\/]/, "").replace(/\.[^.]+$/, "");
+    const filenameWords = filename.normalize("NFKC").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const title = String(t.title || "").normalize("NFKC").toLowerCase();
+    const folder = String(t.folder || "").normalize("NFKC").toLowerCase();
+    if (!words.every(queryWord => filenameWords.some(word => word.startsWith(queryWord))) &&
+        !title.includes(S.q) && !folder.includes(S.q)) return false;
+  }
+  if (S.voc === "new" ? !isNew(t) : S.voc !== "all" && t.vocals !== S.voc) return false;
+  if (S.tag && t.tags[0] !== S.tag) return false;
+  return true;
+}
+
+/* ---------- controls ---------- */
+function renderLegend(){
+  const shown = moodShown().concat(hasUngrouped ? ["Ungrouped"] : []);
+  if (S.tag && !shown.includes(S.tag)) S.tag = null;
+  $("legenditems").innerHTML = shown.map(m =>
+    '<div class="lg' + (S.tag === m ? ' on' : '') + '" title="Filter by ' + esc(moodLabel(m)) + '; click again to show all groups" data-tag="' + esc(m) + '">' +
+    '<i style="background:' + moodColor(m) + '"></i><span>' + esc(moodLabel(m)) + '</span></div>').join("");
+  $("legend").style.display = shown.length ? "" : "none";
+}
+$("legenditems").addEventListener("click", e => {
+  const el = e.target.closest(".lg"); if (!el) return;
+  S.tag = (S.tag === el.dataset.tag) ? null : el.dataset.tag;
+  document.querySelectorAll(".lg").forEach(x => x.classList.toggle("on", x.dataset.tag === S.tag));
+  refresh();
+});
+function renderSort(){
+  const keep = S.sort;
+  $("sort").innerHTML = '<option value="title">Sort: title</option><option value="folder">Sort: folder</option>' +
+    moodShown().map(m => '<option value="' + esc(m) + '">Sort: most ' + esc(moodLabel(m)) + '</option>').join("");
+  S.sort = (keep === "title" || keep === "folder" || moodShown().includes(keep)) ? keep : "title";
+  $("sort").value = S.sort;
+}
+$("sort").onchange = e => { S.sort = e.target.value; refresh(); };
+$("voc").onchange = e => { S.voc = e.target.value; refresh(); };
+$("q").oninput = e => {
+  S.q = e.target.value.toLowerCase().trim();
+  $("qclear").classList.toggle("show", !!e.target.value);
+  refresh();
+};
+$("qclear").onclick = () => {
+  $("q").value = ""; S.q = "";
+  $("qclear").classList.remove("show");
+  $("q").focus(); refresh();
+};
+$("clear").onclick = () => {
+  S.q = ""; S.voc = "all"; S.tag = null;
+  $("q").value = ""; $("voc").value = "all";
+  $("qclear").classList.remove("show");
+  renderLegend(); refresh();
+};
+
+/* ---------- mood editor (Settings) ---------- */
+let draft=structuredClone(DATA.groups);
+const publishedMoods=JSON.stringify(draft);
+let moodDraftBaseline=publishedMoods;
+function hasUnappliedMoods(){return JSON.stringify(draft.filter(Boolean))!==publishedMoods;}
+function moodDraftDirty(){return JSON.stringify(draft.filter(Boolean))!==moodDraftBaseline;}
+function markMoodDraftSaved(snapshot=JSON.stringify(draft.filter(Boolean))){moodDraftBaseline=snapshot;}
+let groupNotice="", moodBuildPending=false, groupNoticeTimer;
+const originalGroups=new Map(DATA.groups.map(g=>[g.id,g.name]));
+function hasNewGroupTags(){
+  return draft.some(g=>g && originalGroups.get(g.id)!==g.name);
+}
+function showGroupNotice(duration=0){
+  const notice=$("group-notice");
+  clearTimeout(groupNoticeTimer);
+  notice.textContent=groupNotice;
+  notice.hidden=!groupNotice;
+  if(groupNotice&&duration>0)groupNoticeTimer=setTimeout(()=>{
+    groupNotice="";
+    showGroupNotice();
+  },duration);
+}
+const pad=$("tag-pad"), dots=$("dots");
+function freshGroup(name,used){
+  let color=DATA.preset.map(g=>g.color).find(c=>!used.has(c));
+  for(let i=0;!color;i++){
+    const rgb=[0,2,4].map(k=>Math.round(155+75*Math.cos(i*2.4+k)).toString(16).padStart(2,"0"));
+    const c="#"+rgb.join(""); if(!used.has(c))color=c;
+  }
+  const labels=DATA.moodLabels||[];
+  const suggestions=name.toLowerCase()==="euphoria"?["uplifting","energetic","happy"]:[name.toLowerCase()];
+  return {id:crypto.randomUUID(),name,color,genres:[],keywords:[],
+    labels:Object.fromEntries(suggestions.filter(k=>labels.includes(k)).map(k=>[k,1]))};
+}
+function syncPad(){
+  const lines=pad.value.split("\n").map(x=>x.trim()), pool=new Set(draft.filter(Boolean));
+  // Bind unchanged names first so a paste, insertion or reorder keeps its rules and colour.
+  const next=lines.map(n=>{
+    const g=[...pool].find(x=>x.name===n);if(g)pool.delete(g);return g;
+  });
+  const used=new Set([...pool,...next.filter(Boolean)].map(g=>g.color));
+  lines.forEach((n,i)=>{
+    if(next[i]||!n)return;
+    if(lines.length===draft.length && pool.has(draft[i]) && pool.size===1){
+      const g=draft[i], old=g.name;pool.delete(g);
+      if(g.genres.length===1 && g.genres[0]===old && g.keywords.length===1 && g.keywords[0]===old &&
+         Object.keys(g.labels).length===1 && g.labels[old.toLowerCase()]===1){
+        g.genres=[n];g.keywords=[n];g.labels={[n.toLowerCase()]:1};
+      }
+      g.name=n;next[i]=g;
+    }else{next[i]=freshGroup(n,used);used.add(next[i].color);}
+  });
+  draft=next; renderDots(); syncOptions(); syncMapActionButtons();
+}
+function renderDots(){
+  dots.replaceChildren(...draft.map((g,i)=>{
+    const label=document.createElement("label");
+    if(g){label.classList.toggle("is-hidden",moodHidden(g.name));const input=document.createElement("input");input.type="color";input.value=g.color;
+      input.title=input.ariaLabel="Colour for "+g.name;input.style.setProperty("--dot",g.color);
+      input.oninput=()=>{g.color=input.value;input.style.setProperty("--dot",g.color);syncMapActionButtons();};label.append(input);}
+    return label;
+  }));dots.scrollTop=pad.scrollTop;
+  syncMoodRowOverlays();
+  const moods=draft.filter(Boolean),active=moods.filter(g=>!moodHidden(g.name)).length;
+  $("mood-count").textContent=`Active Moods ${active}/${moods.length}`;
+}
+function missingMoodWeight(group){
+  return !!group&&!Object.values(group.labels).some(weight=>Number.isFinite(weight)&&weight>0);
+}
+function syncMoodRowOverlays(){
+  const rows=[];
+  draft.forEach((g,i)=>{
+    if(!g)return;
+    const top=6+i*28-pad.scrollTop;
+    if(moodHidden(g.name)){
+      const row=document.createElement("div");
+      row.className="hidden-row";row.style.top=`${top}px`;rows.push(row);
+    }
+    if(missingMoodWeight(g)){
+      const mark=document.createElement("span");
+      mark.className="weight-marker";mark.textContent="*";
+      mark.style.top=`${top}px`;mark.style.lineHeight="28px";
+      mark.style.right=`${14+pad.offsetWidth-pad.clientWidth}px`;
+      rows.push(mark);
+    }
+  });
+  $("hidden-mood-rows").replaceChildren(...rows);
+}
+function syncWeightMarkers(){
+  const missing=missingMoodWeight(activeGroup()), field=$("weight-input"), input=$("rule-labels");
+  field.classList.toggle("missing-weight",missing);
+  field.querySelector(".weight-marker").hidden=!missing;
+  if(missing)input.setAttribute("aria-describedby","weight-hint");
+  else input.removeAttribute("aria-describedby");
+}
+const activeGroup=()=>draft[pad.value.slice(0,pad.selectionStart).split("\n").length-1];
+const ruleRedoHistory=new Map();
+function syncRuleHistoryButtons(){
+  const g=activeGroup();
+  for(const k of ["genres","keywords","labels"]){
+    const input=$("rule-"+k), key=g?`${g.id}:${k}`:"", stack=ruleRedoHistory.get(key)||[];
+    const hasEntries=input.value.split(",").some(x=>x.trim());
+    document.querySelector(`.rule-undo[data-rule="${k}"]`).disabled=!g||!hasEntries;
+    document.querySelector(`.rule-redo[data-rule="${k}"]`).disabled=!g||!stack.length;
+  }
+}
+function resizeRuleField(el){
+  if(!el.clientWidth)return;
+  el.style.height="0";
+  el.style.height=(el.scrollHeight+el.offsetHeight-el.clientHeight)+"px";
+}
+const ruleFieldWidths=new WeakMap();
+const ruleFieldObserver=new ResizeObserver(entries=>{
+  for(const {target} of entries){
+    const width=target.clientWidth;
+    if(ruleFieldWidths.get(target)===width)continue;
+    ruleFieldWidths.set(target,width);
+    resizeRuleField(target);
+  }
+});
+const ruleFields=document.querySelectorAll("#advanced .rule-entry textarea");
+for(const el of ruleFields)ruleFieldObserver.observe(el);
+function syncActiveMoodRow(){
+  const index=pad.value.slice(0,pad.selectionStart).split("\n").length-1;
+  const active=!!activeGroup()&&index<draft.length;
+  [...dots.children].forEach((row,i)=>row.classList.toggle("active",active&&i===index));
+  const highlight=$("active-mood-highlight");
+  highlight.hidden=!active;
+  if(active)$("pad-wrap").style.setProperty("--active-mood-top",`${6+index*28-pad.scrollTop}px`);
+}
+function syncOptions(){
+  const g=activeGroup();
+  syncActiveMoodRow();
+  for(const k of ["genres","keywords","labels"]){
+    const el=$("rule-"+k);el.disabled=!g;
+    if(k!=="keywords")$("pick-"+k).disabled=!g;
+    el.value=!g?"":k==="labels"?Object.entries(g.labels).map(([n,v])=>n+":"+v).join(", "):g[k].join(", ");
+    resizeRuleField(el);
+    el.oninput=()=>{
+      const terms=el.value.split(",").map(x=>x.trim()).filter(Boolean);
+      if(!el.dataset.ruleHistoryAction&&g)ruleRedoHistory.delete(`${g.id}:${k}`);
+      if(g)g[k]=k==="labels"?Object.fromEntries(terms.map(x=>{const [n,v]=x.split(":");return [n.trim(),Number(v)];})):terms;
+      syncRuleHistoryButtons();
+      if(k==="labels"){syncMoodRowOverlays();syncWeightMarkers();}
+      resizeRuleField(el);
+       syncMapActionButtons();
+    };
+  }
+  syncRuleHistoryButtons();
+  const orig=DATA.groups.find(x=>x.id===g?.id), show=$("rule-show");
+  show.disabled=!orig;show.checked=!orig||!moodHidden(orig.name);
+  show.onchange=()=>{MOOD[orig.name].hidden=!show.checked;saveMoods();renderDots();renderLegend();renderSort();refresh();};
+  syncWeightMarkers();
+  resizeRuleField($("rule-labels"));
+}
+const rulePicker=$("rule-picker");
+const genreChoices=new Map();
+for(const track of T){
+  for(const raw of [track.essentia_genre,...(track.essentia_styles||"").split(";")]){
+    if(!raw)continue;
+    for(const term of [raw,...raw.split("---")]){
+      const label=term.trim();
+      if(label&&!label.includes(","))genreChoices.set(label.toLowerCase(),label);
+    }
+  }
+}
+const ruleChoices={
+  genres:[...genreChoices.values()].sort((a,b)=>a.localeCompare(b)),
+  labels:[...new Set(DATA.moodLabels||[])].sort((a,b)=>a.localeCompare(b)),
+};
+const optionSearchText=text=>text.trim().normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+function navigateOptions(e, container, wrap=false){
+  if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+  const options=[...container.querySelectorAll("button:not(:disabled)")];
+  if(!options.length)return;
+  const current=options.indexOf(document.activeElement);
+  let next;
+  if(e.key==="Home")next=options[0];
+  else if(e.key==="End")next=options.at(-1);
+  else if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+    const index=current<0?(e.key==="ArrowDown"?0:options.length-1):current+(e.key==="ArrowDown"?1:-1);
+    next=options[wrap?(index+options.length)%options.length:Math.max(0,Math.min(options.length-1,index))];
+  }else if(/^[\p{L}\p{N}]$/u.test(e.key)){
+    const initial=optionSearchText(e.key);
+    next=options.find(option=>optionSearchText(option.textContent).startsWith(initial));
+  }
+  if(!next)return;
+  e.preventDefault();e.stopPropagation();
+  next.focus({preventScroll:true});
+  next.scrollIntoView({block:"nearest",inline:"nearest"});
+}
+let rulePickerKey;
+function closeRulePicker(restoreFocus=false){
+  if(!rulePicker.matches(":popover-open"))return;
+  rulePicker.hidePopover();
+  if(restoreFocus)$("rule-"+rulePickerKey).focus();
+}
+function pickRule(key,label){
+  const g=activeGroup();
+  if(!g)return;
+  if(key==="genres"){
+    if(!g.genres.some(term=>term.toLowerCase()===label.toLowerCase())){
+      g.genres.push(label);
+      ruleRedoHistory.delete(`${g.id}:genres`);
+    }
+    syncOptions();syncMapActionButtons();
+  }else addMoodWeight(g,label);
+}
+function openRulePicker(key){
+  if(!activeGroup())return;
+  closeRulePicker();
+  rulePickerKey=key;
+  const field=$("rule-"+key);
+  rulePicker.replaceChildren(...ruleChoices[key].map(label=>{
+    const button=document.createElement("button");
+    button.type="button";button.textContent=label;
+    button.onclick=()=>{pickRule(key,label);closeRulePicker(true);};
+    return button;
+  }));
+  if(!rulePicker.children.length)rulePicker.textContent="No Essentia labels available in this map.";
+  const {left,right,top,bottom}=field.getBoundingClientRect();
+  const below=innerHeight-bottom-8,above=top-8;
+  const openAbove=below<180&&above>below;
+  rulePicker.style.left=`${left}px`;
+  rulePicker.style.width=`${right-left}px`;
+  rulePicker.style.maxHeight=`${Math.min(260,Math.max(40,openAbove?above:below))}px`;
+  rulePicker.showPopover();
+  rulePicker.style.top=`${openAbove?top-rulePicker.offsetHeight-4:bottom+4}px`;
+  rulePicker.querySelector("button")?.focus();
+}
+rulePicker.addEventListener("toggle",()=>{
+  for(const key of ["genres","labels"]){
+    $("pick-"+key).setAttribute("aria-expanded",String(key===rulePickerKey&&rulePicker.matches(":popover-open")));
+  }
+});
+rulePicker.addEventListener("keydown",e=>navigateOptions(e,rulePicker));
+for(const key of ["genres","labels"]){
+  const arrow=$("pick-"+key);
+  arrow.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>';
+  arrow.onclick=()=>openRulePicker(key);
+}
+for(const button of document.querySelectorAll(".rule-undo,.rule-redo"))button.onclick=()=>{
+  const key=button.dataset.rule,input=$("rule-"+key),g=activeGroup();
+  if(!g)return;
+  const stackKey=`${g.id}:${key}`,parts=input.value.split(",").map(x=>x.trim()).filter(Boolean);
+  if(button.classList.contains("rule-undo")){
+    const removed=parts.pop();if(removed===undefined)return;
+    const stack=ruleRedoHistory.get(stackKey)||[];stack.push(removed);ruleRedoHistory.set(stackKey,stack);
+  }else{
+    const stack=ruleRedoHistory.get(stackKey)||[],restored=stack.pop();if(restored===undefined)return;
+    parts.push(restored);
+    if(!stack.length)ruleRedoHistory.delete(stackKey);
+  }
+  input.dataset.ruleHistoryAction="1";input.value=parts.join(", ");
+  input.dispatchEvent(new Event("input",{bubbles:true}));delete input.dataset.ruleHistoryAction;
+  syncRuleHistoryButtons();
+};
+$("label-weight").oninput=e=>{$("weight-value").textContent=Number(e.target.value).toFixed(1);};
+function addMoodWeight(g,label){
+  const weight=Number($("label-weight").value);
+  if(weight===0) delete g.labels[label]; else g.labels[label]=weight;
+  ruleRedoHistory.delete(`${g.id}:labels`);
+  syncMoodRowOverlays();
+  syncOptions();syncMapActionButtons();
+}
+function moodRuleError(message){
+  return message==="Each group needs at least one valid matching rule"
+    ?"Mood weights need at least one input. Add a weight, or enter a genre or filename keyword."
+    :message;
+}
+async function moodRequest(endpoint,body){
+  if(!await probeApi())throw Error("Start the local server first.");
+  const r=await apiJSON(endpoint,body);
+  if(!r||r.error)throw Error(moodRuleError(r?.error||"The local server did not respond."));
+  return r;
+}
+function renderMoods(){pad.value=draft.map(g=>g?.name||"").join("\n");renderDots();syncOptions();syncMapActionButtons();}
+function downloadExport(filename, content, type){
+  const url=URL.createObjectURL(new Blob([content],{type}));
+  const link=document.createElement("a");link.href=url;link.download=filename;link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function csvField(value){
+  let text=String(value ?? "");
+  // A CSV opened in a spreadsheet must not execute a mood name as a formula.
+  if(/^[\s]*[=+\-@\t\r]/.test(text))text="'"+text;
+  return '"'+text.replace(/"/g,'""')+'"';
+}
+$("export-moods").onclick=()=>{
+  const guide="Each row is a user-defined music mood, not a track. Audio tags use supported Essentia labels; weights are rule-strength multipliers, not song percentages. Preserve id, mood and color unless asked to change them. You may suggest audio tags, weights, genres/styles and filename keywords. Use only supported audio labels: "+(DATA.moodLabels||[]).join(", ")+". Do not invent supported labels or infer nationality from sound. Genre/style suggestions must match detected names. Keywords match filenames only. Empty fields are allowed. Return the same CSV columns; changes require user review. Import is not currently supported.";
+  const rows=[["id","mood","color","audio_tags_and_weights","genres_or_styles","filename_keywords","description_for_ai","ai_guidance"]];
+  for(const g of draft.filter(Boolean)) rows.push([g.id,g.name,g.color,
+    Object.entries(g.labels).map(([k,v])=>k+":"+v).join("; "),
+    g.genres.join("; "),g.keywords.join("; "),"User-defined mood: "+g.name,guide]);
+  const profile=profilePickers.get("mood")?.select.value||"Default";
+  const safeProfile=profile.replace(/[<>:"/\\|?*\x00-\x1f]/g,"_").replace(/[. ]+$/,"")||"Default";
+  downloadExport(`sogravis-moods (${safeProfile}).csv`,"\ufeff"+rows.map(r=>r.map(csvField).join(",")).join("\r\n")+"\r\n","text/csv;charset=utf-8");
+  toast("Exported current mood draft with AI guidance.");
+};
+function parseMoodCsv(text){
+  const rows=[];let row=[],field="",quoted=false;
+  text=String(text).replace(/^\uFEFF/,"");
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(quoted){
+      if(c==='"'&&text[i+1]==='"'){field+='"';i++;}
+      else if(c==='"')quoted=false;
+      else field+=c;
+    }else if(c==='"'&&field==="")quoted=true;
+    else if(c===","){row.push(field);field="";}
+    else if(c==="\n"||c==="\r"){
+      if(c==="\r"&&text[i+1]==="\n")i++;
+      row.push(field);if(row.some(v=>v.trim()))rows.push(row);
+      row=[];field="";
+    }else field+=c;
+  }
+  if(quoted)throw Error("The CSV has an unclosed quoted field.");
+  if(field.length||row.length){row.push(field);if(row.some(v=>v.trim()))rows.push(row);}
+  if(rows.length<2)throw Error("The CSV must contain a header and at least one mood.");
+  const header=rows[0].map(v=>v.trim().toLowerCase());
+  const index=Object.fromEntries(header.map((v,i)=>[v,i]));
+  const required=["mood","color","audio_tags_and_weights","genres_or_styles","filename_keywords"];
+  const missing=required.filter(k=>index[k]===undefined);
+  if(missing.length)throw Error("Missing CSV column(s): "+missing.join(", "));
+  const get=(r,k)=>(r[index[k]]||"").trim();
+  const supported=DATA.moodLabels||[], names=new Set(), ids=new Set();
+  const groups=rows.slice(1).map((r,i)=>{
+    const line=i+2,name=get(r,"mood"),color=get(r,"color");
+    if(!name)throw Error(`Row ${line}: mood name is empty.`);
+    if(names.has(name.toLowerCase()))throw Error(`Row ${line}: duplicate mood “${name}”.`);
+    names.add(name.toLowerCase());
+    if(!/^#[0-9a-f]{6}$/i.test(color))throw Error(`Row ${line}: colour must be #RRGGBB.`);
+    const id=get(r,"id")||crypto.randomUUID();
+    if(ids.has(id))throw Error(`Row ${line}: duplicate mood id.`);
+    ids.add(id);
+    const labels={};
+    for(const term of get(r,"audio_tags_and_weights").split(";").map(v=>v.trim()).filter(Boolean)){
+      const colon=term.lastIndexOf(":");
+      if(colon<1)throw Error(`Row ${line}: audio tags must use tag:weight format.`);
+      const raw=term.slice(0,colon).trim();
+      const label=supported.find(v=>v.toLowerCase()===raw.toLowerCase());
+      const weight=Number(term.slice(colon+1).trim());
+      if(!label)throw Error(`Row ${line}: unsupported audio label “${raw}”.`);
+      if(!Number.isFinite(weight)||weight<=0||weight>1)throw Error(`Row ${line}: weights must be greater than 0 and at most 1.`);
+      if(labels[label]!==undefined)throw Error(`Row ${line}: duplicate audio label “${label}”.`);
+      labels[label]=weight;
+    }
+    return {id,name,color,labels,
+      genres:get(r,"genres_or_styles").split(";").map(v=>v.trim()).filter(Boolean),
+      keywords:get(r,"filename_keywords").split(";").map(v=>v.trim()).filter(Boolean)};
+  });
+  if(groups.length>50)throw Error("The CSV contains more than 50 moods.");
+  return groups;
+}
+function addMoodCsvImport(actions){
+  const button=document.createElement("button"),input=document.createElement("input");
+  button.type="button";button.title="Import Moods CSV";button.setAttribute("aria-label","Import Moods CSV");
+  button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg>';
+  input.type="file";input.accept=".csv,text/csv";input.hidden=true;
+  const exportButton=$("export-moods");exportButton.hidden=false;
+  button.onclick=()=>input.click();
+  input.onchange=async()=>{
+    const file=input.files?.[0];if(!file)return;
+    try{
+      const groups=parseMoodCsv(await file.text());
+      if(!await confirmAction("Replace the mood draft?",
+        `Import ${groups.length} moods from “${file.name}”? This replaces the current draft; choose Update Map to apply it.`,
+        {button:"Import"}))return;
+      draft=groups;renderMoods();
+      setGroupStatus(`Imported ${groups.length} moods as a draft. Choose Update Map to apply.`);
+    }catch(e){setGroupStatus(e.message);}
+    finally{input.value="";}
+  };
+  actions.append(button,input,exportButton);
+}
+pad.oninput=()=>{syncPad();setGroupStatus("");};
+pad.onscroll=()=>{dots.scrollTop=pad.scrollTop;syncActiveMoodRow();syncMoodRowOverlays();};pad.onclick=pad.onkeyup=pad.onselect=syncOptions;
+$("dlg-mood-reset").onclick=async()=>{
+  if(!await confirmReset("Reset Moods to Default?", "This replaces your mood draft with the Default profile. Choose Update Map to apply it.")){
+    toast("Mood reset cancelled", 5000); return;
+  }
+  try{draft=structuredClone(await loadDefaultMoods());}
+  catch(e){setGroupStatus(e.message);return;}
+  setGroupStatus("Draft reset. Choose Update Map to apply.");
+  renderMoods();
+  toast("Mood draft successfully reset to defaults. Choose Update Map to apply.", 5000);
+};
+$("group-save").onclick=async()=>{
+  await runMapAction();
+};
+$("reload-map").onclick=async()=>{
+  await runMapAction();
+};
+async function runMapAction(){
+  if(mapTransferBusy||mapUpdatePending||scanRequestPending||mapIsScanning())return;
+  if(!hasUnappliedMoods()){
+    if(dlgStale){reloadMap();return;}
+    if(drift){await startScan();return;}
+  }
+  mapUpdatePending=true;syncMapActionButtons(false);
+  try{
+    const lines=draft.slice();while(lines.length&&!lines.at(-1))lines.pop();
+    if(!lines.length||lines.length>50||lines.some(g=>!g))throw Error("Use 1–50 tag lines, with no blank lines between tags.");
+    if(new Set(lines.map(g=>g.name.toLowerCase())).size!==lines.length)throw Error("Each tag needs a different name.");
+    const snapshot=JSON.stringify(lines);
+    if(!await probeApi())throw Error("Start the local server to update the map.");
+    const activeProfile=profilePickers.get("mood")?.select.value||"";
+    if(activeProfile)await profileCall("mood","save",{name:activeProfile,value:lines,overwrite:true});
+    const created=hasNewGroupTags();
+    const r=await apiJSON("/api/groups",JSON.parse(snapshot));
+    if(!r?.ok)throw Error(moodRuleError(r?.error||"Update failed"));
+    markMoodDraftSaved(snapshot);submittedMoods=snapshot;
+    if(created){
+      moodBuildPending=true;
+      groupNotice="Mood tags saved · Updating map…";
+      showGroupNotice();
+    }
+    setGroupStatus("Groups saved. Updating map…");dlgSawScan=true;pollStatus();
+  }catch(e){mapUpdatePending=false;setGroupStatus(e.message);}
+  finally{syncMapActionButtons();}
+}
+$("rebuild-all").onclick=()=>runRebuild(false);
+$("full-rebuild").onclick=()=>runRebuild(true);
+async function runRebuild(force){
+  const btn=$(force?"full-rebuild":"rebuild-all"), label=force?"Full Rebuild":"Smart Rebuild";
+  if(!await confirmAction("Rebuild the entire map?",
+    force?"This reanalyzes all audio and recalculates every coordinate. It can take much longer and existing tracks may move."
+      :"This recalculates every coordinate while reusing valid audio analysis. Existing tracks may move.",
+    {warning:true,button:label}))return;
+  if(mapTransferBusy||mapUpdatePending||scanRequestPending||mapIsScanning())return;
+  btn.disabled=true;mapUpdatePending=true;mapRebuildPending=true;syncMapActionButtons(false);
+  try{
+    const lines=draft.slice();while(lines.length&&!lines.at(-1))lines.pop();
+    if(!lines.length||lines.length>50||lines.some(g=>!g))throw Error("Use 1–50 mood lines, with no blank lines between moods.");
+    if(new Set(lines.map(g=>g.name.toLowerCase())).size!==lines.length)throw Error("Each mood needs a different name.");
+    const snapshot=JSON.stringify(lines);
+    if(!await probeApi())throw Error("Start the local server to rebuild the map.");
+    const activeProfile=profilePickers.get("mood")?.select.value||"";
+    if(activeProfile)await profileCall("mood","save",{name:activeProfile,value:lines,overwrite:true});
+    const r=await apiJSON(force?"/api/full-rebuild":"/api/rebuild",JSON.parse(snapshot));
+    if(!r?.ok)throw Error(moodRuleError(r?.error||`${label} could not start.`));
+    markMoodDraftSaved(snapshot);submittedMoods=snapshot;
+    moodBuildPending=true;dlgSawScan=true;
+    groupNotice="";showGroupNotice();
+    if(force)$("map-settings").close();
+    setGroupStatus(`${label} started. Existing tracks may move.`);
+    pollStatus();
+  }catch(e){mapUpdatePending=false;mapRebuildPending=false;setGroupStatus(e.message);}
+  finally{btn.disabled=mapUpdatePending||mapIsScanning();syncMapActionButtons();}
+}
+$("zone-op").oninput = e => {
+  zoneAlpha = Math.max(0, Math.min(1, (+e.target.value || 0) / 100));
+  $("op-value").value = String(Math.round(zoneAlpha*100))+"%";
+  try { localStorage.setItem(ZONE_KEY, String(zoneAlpha)); } catch (err) {}
+  draw();
+};
+
+/* ---------- list ---------- */
+function renderList(){
+  const idx = T.map((_, i) => i).filter(i => {
+    if (!visible(T[i])) return false;
+    if (!dynamicFiltering) return true;
+    const [x,y] = toScreen(T[i]);
+    return x >= 0 && x <= cv.clientWidth && y >= 0 && y <= cv.clientHeight;
+  });
+  if (S.sort === "title") idx.sort((a, b) => T[a].title.localeCompare(T[b].title));
+  else if (S.sort === "folder") idx.sort((a, b) => T[a].folder.localeCompare(T[b].folder) || T[a].title.localeCompare(T[b].title));
+  else idx.sort((a, b) => T[b].z[S.sort] - T[a].z[S.sort]);
+  S.order = idx;
+  $("count").textContent = idx.length + " of " + T.length + " tracks";
+  $("empty").style.display = idx.length ? "none" : "block";
+  $("list").innerHTML = idx.map(i => {
+    const t = T[i];
+    return '<div class="row" data-i="' + i + '" style="--c:' + colorOf(t) + '">' +
+      '<div class="t">' + esc(t.title) + (isNew(t) ? '<span class="badge">new</span>' : '') + '</div>' +
+      '<div class="m">' + esc(detail(t)) + '</div></div>';
+  }).join("");
+  markCurrent(false);
+}
+$("list").addEventListener("click", e => {
+  const r = e.target.closest(".row"); if (r) play(+r.dataset.i);
+});
+function markCurrent(scroll){
+  document.querySelectorAll("#list .row, #quick-tracks .row").forEach(r => {
+    const on = (+r.dataset.i === S.cur);
+    r.classList.toggle("cur", on);
+    if (on && scroll && r.parentElement.id === "list") r.scrollIntoView({block: "nearest"});
+  });
+}
+
+/* ---------- Quick List ---------- */
+const QUICK_KEY = "sogravisQuickList";
+const QUICK_SYNC_KEY = "sogravisQuickListSynced";
+const quickTrackKey = t => t.trackId || t.path;
+const quickIndices = new Map(T.map((t, i) => [quickTrackKey(t), i]));
+function readQuickList(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(QUICK_KEY));
+    if (Array.isArray(saved)) return new Set(saved.filter(key => typeof key === "string"));
+  } catch {}
+  return new Set();
+}
+let quickKeys = readQuickList(), quickOrder = [], playingQuickList = false;
+const quickSelected = new Set();
+const quickPanel = $("quick-list"), quickTracks = $("quick-tracks");
+const quickTooltip = $("quick-tooltip");
+let quickTooltipTimer = 0, quickTooltipRow = null;
+function hideQuickTooltip(){
+  clearTimeout(quickTooltipTimer);quickTooltipTimer=0;quickTooltipRow=null;quickTooltip.hidden=true;
+}
+function showQuickTooltip(row){
+  const t=T[+row.dataset.i];
+  if(!t)return;
+  quickTooltip.innerHTML=trackTooltipContent(t);
+  quickTooltip.hidden=false;
+  const rect=row.getBoundingClientRect(), tip=quickTooltip.getBoundingClientRect(), pad=8;
+  let left,top;
+  if(quickTracks.contains(row)){
+    const panel=quickPanel.getBoundingClientRect();
+    if(panel.left-tip.width-8>=pad) left=panel.left-tip.width-8;
+    else if(panel.right+8+tip.width<=window.innerWidth-pad) left=panel.right+8;
+    else left=Math.max(pad,Math.min(panel.left,window.innerWidth-tip.width-pad));
+    top=Math.max(pad,Math.min(rect.top,window.innerHeight-tip.height-pad));
+    if(left>=panel.left&&left<panel.right){
+      const above=panel.top-tip.height-8;
+      top=above>=pad?above:Math.min(window.innerHeight-tip.height-pad,panel.bottom+8);
+    }
+  }else{
+    left=Math.max(pad,Math.min(rect.left,window.innerWidth-tip.width-pad));
+    const below=rect.bottom+8;
+    top=below+tip.height<=window.innerHeight-pad?below:Math.max(pad,rect.top-tip.height-8);
+  }
+  quickTooltip.style.left=left+"px";quickTooltip.style.top=top+"px";
+}
+function scheduleQuickTooltip(row){
+  hideQuickTooltip();quickTooltipRow=row;
+  quickTooltipTimer=setTimeout(()=>{
+    if(quickTooltipRow!==row||(!row.matches(":hover")&&!row.contains(document.activeElement)))return;
+    showQuickTooltip(row);
+  },0);
+}
+for(const list of [$('list'),quickTracks]){
+list.addEventListener("pointerover",e=>{
+  const row=e.target.closest(".row");
+  if(row&&!row.contains(e.relatedTarget))scheduleQuickTooltip(row);
+});
+list.addEventListener("pointerout",e=>{
+  const row=e.target.closest(".row");
+  if(row&&!row.contains(e.relatedTarget))hideQuickTooltip();
+});
+list.addEventListener("focusin",e=>{
+  const row=e.target.closest(".row");
+  if(row&&!row.contains(e.relatedTarget))scheduleQuickTooltip(row);
+});
+list.addEventListener("focusout",e=>{
+  const row=e.target.closest(".row");
+  if(row&&!row.contains(e.relatedTarget))hideQuickTooltip();
+});
+list.addEventListener("scroll",hideQuickTooltip,{passive:true});
+}
+function syncQuickSelection(){
+  const all = $("quick-select-all");
+  all.checked = quickOrder.length > 0 && quickSelected.size === quickOrder.length;
+  all.indeterminate = quickSelected.size > 0 && !all.checked;
+  $("quick-copy").disabled = !quickSelected.size;
+  $("quick-remove").disabled = !quickSelected.size;
+}
+function renderQuickList(){
+  hideQuickTooltip();
+  quickOrder = [...quickKeys].map(key => quickIndices.get(key)).filter(i => i !== undefined);
+  const count = `(${quickOrder.length})`;
+  $("quick-count").textContent = count;
+  $("quick-toggle").setAttribute("aria-label", "Quick List " + count);
+  $("quick-empty").hidden = !!quickOrder.length;
+  $("quick-actions").hidden = !quickOrder.length;
+  quickTracks.innerHTML = quickOrder.map(i => {
+    const t = T[i];
+    const info = detail(t), descriptionId = "quick-track-detail-" + i;
+    return '<div class="row" data-i="' + i + '" style="--c:' + colorOf(t) + '">' +
+      '<input type="checkbox" aria-label="Select ' + esc(t.title) + ' for removal"' +
+      (quickSelected.has(i) ? ' checked' : '') + '>' +
+      '<button class="quick-play" type="button" aria-label="Play ' + esc(t.title) +
+      '" aria-describedby="' + descriptionId + '">' + esc(t.title) + '</button>' +
+      '<span id="' + descriptionId + '" hidden>' + esc(info) + '</span></div>';
+  }).join("");
+  syncQuickSelection();
+  markCurrent(false);
+}
+function saveQuickList(){
+  try { localStorage.setItem(QUICK_KEY, JSON.stringify([...quickKeys])); }
+  catch { toast("Quick List could not be saved in this browser."); }
+  renderQuickList();
+  syncToolbar();
+}
+function addToQuickList(t){
+  const key = quickTrackKey(t);
+  if (quickKeys.has(key)){ toast("Already in Quick List"); return; }
+  quickKeys.add(key);
+  toast("Added to Quick List");
+  saveQuickList();
+}
+function showQuickList(open, restoreFocus = false){
+  if(!open)hideQuickTooltip();
+  if(open)showMapInfo(false);
+  quickPanel.hidden = !open;
+  $("quick-toggle").setAttribute("aria-expanded", String(open));
+  if (restoreFocus) $("quick-toggle").focus();
+}
+function showMapInfo(open, restoreFocus = false){
+  if(open)showQuickList(false);
+  $("map-info").hidden=!open;
+  $("info-toggle").setAttribute("aria-expanded",String(open));
+  if(restoreFocus)$("info-toggle").focus();
+}
+$("info-toggle").onclick=()=>showMapInfo($("map-info").hidden);
+$("info-close").onclick=()=>showMapInfo(false,true);
+$("quick-toggle").onclick = () => showQuickList(quickPanel.hidden);
+$("quick-close").onclick = () => showQuickList(false, true);
+quickTracks.addEventListener("click", e => {
+  const row = e.target.closest(".row");
+  if (row && !e.target.matches("input")) play(+row.dataset.i, true, true);
+});
+quickTracks.addEventListener("change", e => {
+  const i = +e.target.closest(".row").dataset.i;
+  if (e.target.checked) quickSelected.add(i);
+  else quickSelected.delete(i);
+  syncQuickSelection();
+});
+$("quick-select-all").onchange = e => {
+  quickSelected.clear();
+  for (const box of quickTracks.querySelectorAll("input")){
+    box.checked = e.target.checked;
+    if (box.checked) quickSelected.add(+box.closest(".row").dataset.i);
+  }
+  syncQuickSelection();
+};
+$("quick-copy").onclick = async () => {
+  if (!quickSelected.size) return;
+  const button = $("quick-copy");
+  button.disabled = true;
+  button.textContent = "Copying…";
+  try {
+    if (!await probeApi()) throw Error("Start the local helper to copy files to the Windows clipboard.");
+    const paths = [...quickSelected].map(i => T[i]?.path).filter(Boolean);
+    const result = await apiJSON("/api/copy-files", {paths});
+    if (!result?.ok) throw Error(result?.error || "Could not copy tracks to the clipboard.");
+    const count = result.copied;
+    toast("Copied " + count + " track" + (count===1?"":"s") +
+      ". Open a folder in File Explorer and press Ctrl+V.");
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    button.textContent = "Copy to Clipboard";
+    syncQuickSelection();
+  }
+};
+$("quick-remove").onclick = () => {
+  for (const i of quickSelected) quickKeys.delete(quickTrackKey(T[i]));
+  quickSelected.clear();
+  saveQuickList();
+  $(quickOrder.length ? "quick-select-all" : "quick-close").focus();
+};
+
+/* ---------- player ---------- */
+let toastTimer;
+function toast(msg, duration=7000){
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), duration);
+}
+let mapNoticeTimer=null;
+function showMapNotice(message,duration=5000){
+  const notice=$("map-notice");
+  notice.textContent=message;notice.hidden=false;
+  clearTimeout(mapNoticeTimer);
+  mapNoticeTimer=setTimeout(()=>{notice.hidden=true;},duration);
+}
+function confirmAction(title, description, {warning=false, name=false, button="Confirm", cancelButton="Cancel"}={}){
+  const dialog = $("reset-confirm"), previous = document.activeElement;
+  const input=$("profile-name"), accept=$("reset-confirm-button");
+  if(dialog.open)return Promise.resolve(false);
+  $("reset-confirm-title").textContent = title;
+  $("reset-confirm-description").textContent = description;
+  $("reset-warning").hidden=!warning;
+  $("profile-name-field").hidden=!name;
+  $("reset-cancel").textContent=cancelButton;
+  input.value="";
+  if(name==="filename")input.removeAttribute("maxlength");
+  else input.maxLength=48;
+  input.setCustomValidity("");
+  accept.textContent=button;
+  return new Promise(resolve => {
+    dialog.onclose = () => {
+      const confirmed = dialog.returnValue === "confirm" && (name==="filename" ? input.value : name ? input.value.trim() : true);
+      dialog.onclose = null;
+      if (previous && previous.isConnected) previous.focus();
+      resolve(confirmed);
+    };
+    dialog.oncancel = e => { e.preventDefault(); dialog.close("cancel"); };
+    $("reset-cancel").onclick = () => dialog.close("cancel");
+    accept.onclick = () => {
+      if(name){
+        input.setCustomValidity(name==="filename" && Array.from(input.value).length>40
+          ? "Map names can be up to 40 characters." : input.value.trim() ? "" : "Enter a profile name.");
+        if(!input.reportValidity())return;
+      }
+      dialog.close("confirm");
+    };
+    input.oninput=e=>{if(name==="filename"&&!e.isComposing)limitMapName(input);input.setCustomValidity("");};
+    input.oncompositionend=()=>{if(name==="filename")limitMapName(input);};
+    input.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();accept.click();}};
+    dialog.returnValue = "cancel";
+    dialog.showModal();
+    (name?input:$("reset-cancel")).focus();
+  });
+}
+function limitMapName(input){
+  const chars=Array.from(input.value);
+  if(chars.length>40)input.value=chars.slice(0,40).join("");
+}
+function confirmReset(title,description){
+  return confirmAction(title,description,{warning:true});
+}
+$("reset-confirm").addEventListener("keydown", e => e.stopPropagation());
+$("player").addEventListener("error", () => {
+  const err = $("player").error;
+  toast("Audio error (code " + (err ? err.code : "?") + "). If this page is open in an app preview, open the HTML in Chrome or Edge instead.");
+});
+const mmss = s => {
+  if (!isFinite(s) || s < 0) s = 0;
+  const m = Math.floor(s / 60), r = Math.floor(s % 60);
+  return m + ":" + (r < 10 ? "0" : "") + r;
+};
+const AUTO_KEY = "sogravisAutoplay";
+let autoNext = false;
+try { autoNext = localStorage.getItem(AUTO_KEY) === "1"; } catch (e) {}
+const autoBox = $("autoplay");
+autoBox.checked = autoNext;
+autoBox.onchange = () => {
+  autoNext = autoBox.checked;
+  try { localStorage.setItem(AUTO_KEY, autoNext ? "1" : "0"); } catch (e) {}
+};
+const player = $("player");
+const DEFAULT_START_KEY="sogravisDefaultStartPercent";
+let defaultStartPercent=0,pendingStartIndex=-1;
+try{
+  const savedStart=Number(localStorage.getItem(DEFAULT_START_KEY));
+  if(Number.isFinite(savedStart)&&savedStart>=0&&savedStart<=100)defaultStartPercent=Math.round(savedStart/10)*10;
+}catch{}
+const seekWrap=$("seek-wrap"),startMarker=$("seek-marker"),seekThumbRadius=8;
+function updateStartMarker(persist=true){
+  defaultStartPercent=Math.max(0,Math.min(90,Math.round(defaultStartPercent/10)*10));
+  startMarker.style.left=`calc(${defaultStartPercent}% + ${seekThumbRadius*(1-2*defaultStartPercent/100)}px)`;
+  startMarker.setAttribute("aria-valuenow",String(defaultStartPercent));
+  startMarker.setAttribute("aria-valuetext",defaultStartPercent+" percent");
+  startMarker.title="Default playback start: "+defaultStartPercent+"%";
+  $("start-position").value=String(defaultStartPercent);
+  $("start-value").value=defaultStartPercent+"%";
+  if(persist){try{localStorage.setItem(DEFAULT_START_KEY,String(defaultStartPercent));}catch{}}
+}
+$("start-position").addEventListener("input",e=>{defaultStartPercent=Number(e.target.value);updateStartMarker();});
+function setStartFromPointer(event){
+  const rect=seekWrap.getBoundingClientRect();
+  const inset=seekThumbRadius,travel=rect.width-2*seekThumbRadius;
+  if(travel>0){defaultStartPercent=Math.round(Math.max(0,Math.min(1,(event.clientX-rect.left-inset)/travel))*10)*10;updateStartMarker();}
+}
+startMarker.addEventListener("pointerdown",e=>{
+  if(e.button!==0)return;
+  e.preventDefault();startMarker.focus();
+  try{startMarker.setPointerCapture(e.pointerId);}catch{}
+  setStartFromPointer(e);
+});
+startMarker.addEventListener("pointermove",e=>{if(startMarker.hasPointerCapture(e.pointerId))setStartFromPointer(e);});
+for(const name of ["pointerup","pointercancel"]){
+  startMarker.addEventListener(name,e=>{if(startMarker.hasPointerCapture(e.pointerId))startMarker.releasePointerCapture(e.pointerId);});
+}
+startMarker.addEventListener("keydown",e=>{
+  let next=defaultStartPercent;
+  if(e.key==="ArrowRight"||e.key==="ArrowUp")next+=10;
+  else if(e.key==="ArrowLeft"||e.key==="ArrowDown")next-=10;
+  else if(e.key==="Home")next=0;
+  else if(e.key==="End")next=90;
+  else return;
+  e.preventDefault();e.stopPropagation();defaultStartPercent=next;updateStartMarker();
+});
+updateStartMarker(false);
+window.addEventListener("resize",()=>updateStartMarker(false));
+const ppIcon = () => {
+  $("pp").toggleAttribute("data-playing", !player.paused);
+  $("pp").setAttribute("aria-label", player.paused ? "Play" : "Pause");
+};
+function syncTime(){
+  const d = player.duration || 0, c = player.currentTime || 0;
+  $("seek").max = d ? String(d) : "0";
+  $("seek").value = String(Math.min(c, d || 0));
+  $("time").textContent = mmss(c) + " / " + mmss(d);
+}
+// Selecting never forces audio unless Autoplay is on; the user can still press
+// the play button, because that is an explicit request.
+function select(i, fromQuickList = false){
+  S.cur = i;
+  playingQuickList = fromQuickList;
+  const t = T[i];
+  $("nowtitle").textContent = t.title;
+  $("nowmeta").textContent = detail(t);
+  if (player.dataset.i !== String(i)){
+    player.src = t.url;
+    player.dataset.i = String(i);
+    pendingStartIndex=i;
+    player.load();
+  }
+  syncTime(); ppIcon(); syncToolbar();
+  markCurrent(true);
+  draw();
+}
+function play(i, force, fromQuickList = false){
+  if (!T[i]) return;
+  select(i, fromQuickList);
+  if (force || autoNext){
+    const p = player.play();
+    if (p && p.catch) p.catch(err => {
+      if (err && err.name !== "AbortError")
+        toast("Playback blocked: " + ((err && err.name) || "unknown") + ". Use the play button to start it.");
+    });
+  }
+}
+function togglePlay(){
+  if (S.cur < 0){
+    if (!S.order.length) return;
+    S.cur = S.order[0];
+  }
+  if (player.dataset.i !== String(S.cur)) select(S.cur);
+  if (player.paused){
+    const p = player.play();
+    if (p && p.catch) p.catch(err => toast("Playback failed: " + ((err && err.name) || "unknown")));
+  } else {
+    player.pause();
+  }
+}
+$("pp").onclick = togglePlay;
+$("seek").oninput = () => {
+  if (isFinite(player.duration)) player.currentTime = +$("seek").value;
+  syncTime();
+};
+let vol = 0.8;
+try {
+  const v = parseFloat(localStorage.getItem("sogravisVol"));
+  if (v === v && v >= 0 && v <= 1) vol = v;
+} catch (e) {}
+player.volume = vol;
+$("vol").value = String(vol);
+$("vol").oninput = () => {
+  vol = +$("vol").value; player.volume = vol;
+  try { localStorage.setItem("sogravisVol", String(vol)); } catch (e) {}
+};
+player.addEventListener("play", ()=>{ppIcon();draw();});
+player.addEventListener("pause", ()=>{ppIcon();draw();});
+player.addEventListener("timeupdate", syncTime);
+player.addEventListener("loadedmetadata",()=>{
+  if(pendingStartIndex===Number(player.dataset.i)){
+    const duration=player.duration;
+    if(Number.isFinite(duration)&&duration>0&&defaultStartPercent>0)player.currentTime=duration*defaultStartPercent/100;
+    pendingStartIndex=-1;
+  }
+  syncTime();
+});
+player.addEventListener("durationchange", syncTime);
+function playbackOrder(){ return playingQuickList ? quickOrder : S.order; }
+player.addEventListener("ended", () => {
+  const order = playbackOrder(), p = order.indexOf(+player.dataset.i);
+  if (autoNext && p >= 0 && p + 1 < order.length) play(order[p + 1], true, playingQuickList);
+  else ppIcon();
+});
+player.addEventListener("playing", () => {
+  const t=T[player.dataset.i]; if(t) $("nowmeta").textContent=detail(t);
+  ppIcon();
+});
+
+$("list").ondblclick=e=>{const r=e.target.closest(".row");if(r)play(+r.dataset.i,true);};
+function skipTrack(delta){
+  const order = playbackOrder(), pos = order.indexOf(+player.dataset.i);
+  const i = order[pos < 0 ? (delta > 0 ? 0 : order.length - 1) : pos + delta];
+  if (i !== undefined) play(i, playingQuickList, playingQuickList);
+}
+$("previous").onclick=()=>skipTrack(-1);$("next").onclick=()=>skipTrack(1);
+const detected=T.map(t=>({vocals:t.vocals,tags:t.tags.slice()}));
+const groupById=new Map(DATA.groups.map(g=>[g.id,g]));
+const publishedOverrides=T.map(t=>t.override||{});
+const unappliedOverrides=new Set();
+function applyEdit(i,edit){
+  const t=T[i],auto=detected[i],group=groupById.get(edit.userGroup);
+  const original=publishedOverrides[i];
+  if(edit.userGroup!==original.userGroup||edit.userVocal!==original.userVocal)unappliedOverrides.add(i);
+  else unappliedOverrides.delete(i);
+  t.override=edit;t.vocals=edit.userVocal||auto.vocals;t.tags=group?[group.name]:auto.tags;
+}
+function updateShares(){
+  for(const z of ZONES)for(const blob of [z,...z.subs])if(blob.members?.length)
+    blob.v=blob.members.filter(i=>T[i].vocals==="vocals").length/blob.members.length;
+}
+T.forEach((t,i)=>applyEdit(i,t.override||{}));updateShares();
+function voiceAction(t){return t.vocals==="vocals"?"Change to instrumental":"Change to vocal";}
+function editVoice(i){return persistEdit(i,"userVocal",T[i].vocals==="vocals"?"instrumental":"vocals");}
+let editPending=false;
+async function persistEdit(i,field,value){
+  if(editPending||!T[i])return;editPending=true;
+  try{
+    if(!await probeApi())throw Error("Open start.bat to save track edits.");
+    const r=await apiJSON("/api/track-overrides",{path:T[i].path,field,value});
+    if(!r?.override)throw Error(r?.error||"Could not save track edit");
+    applyEdit(i,r.override);updateShares();refresh();syncMapActionButtons();
+  }catch(e){toast(e.message);}finally{editPending=false;syncToolbar();}
+}
+const contextEdits=$("edits").cloneNode(true);
+contextEdits.id="context-edits";contextEdits.className="context-edits";contextEdits.hidden=false;
+contextEdits.setAttribute("aria-label","Right-clicked track edits");
+for(const el of contextEdits.querySelectorAll("[id]"))el.id="context-"+el.id;
+contextEdits.querySelector("#context-group-tool").setAttribute("aria-controls","context-mood-options");
+function setupToolbar(root,index,context=false){
+  const button=root.querySelector(context?"#context-group-tool":"#group-tool");
+  const choices=root.querySelector(context?"#context-mood-options":"#mood-options");
+  const voice=root.querySelector(context?"#context-voice-edit":"#voice-edit");
+  const restore=root.querySelector(context?"#context-restore":"#restore");
+  function close(){choices.hidden=true;button.setAttribute("aria-expanded","false");}
+  for(const g of DATA.groups){
+    const b=document.createElement("button"),dot=document.createElement("i");
+    dot.style.background=moodColor(g.name);b.dataset.id=g.id;b.append(dot,document.createTextNode(moodLabel(g.name)));
+    b.onclick=()=>persistEdit(index(),"userGroup",g.id);choices.append(b);
+  }
+  button.onclick=()=>{if(!choices.hidden){close();return;}choices.hidden=false;button.setAttribute("aria-expanded","true");if(context)clampMenu();(choices.querySelector('[aria-pressed=true]')||choices.firstChild)?.focus();};
+  choices.onkeydown=e=>{if(e.key==="Escape"){e.stopPropagation();close();button.focus();}else navigateOptions(e,choices,true);};
+  voice.onclick=()=>{if(index()>=0)editVoice(index());};
+  restore.onclick=()=>{if(index()>=0)persistEdit(index(),"restore",null);};
+  return {root,button,choices,voice,restore,close,index};
+}
+const selectedToolbar=setupToolbar($("edits"),()=>S.cur);
+const contextToolbar=setupToolbar(contextEdits,()=>S.menu,true);
+document.addEventListener("click",e=>{
+  if(!selectedToolbar.choices.contains(e.target)&&!selectedToolbar.button.contains(e.target))
+    selectedToolbar.close();
+});
+function syncToolbar(){
+  const order = playbackOrder(), pos = order.indexOf(Number(player.dataset.i));
+  $("previous").disabled=!order.length||pos===0;$("next").disabled=!order.length||pos===order.length-1;
+  for(const bar of [selectedToolbar,contextToolbar]){
+    const i=bar.index(),t=T[i];if(bar===selectedToolbar)bar.root.hidden=!t;
+    if(!t)continue;
+    bar.voice.textContent=t.vocals==="vocals"?"●":"◼";bar.voice.title=voiceAction(t);bar.voice.ariaLabel=voiceAction(t);
+    bar.button.title="Assign Mood · "+t.tags[0];
+    for(const b of bar.choices.children)b.setAttribute("aria-pressed",String(groupById.get(b.dataset.id)?.name===t.tags[0]));
+    bar.restore.disabled=editPending||!Object.keys(t.override).length;
+    if(Number(player.dataset.i)===i)$("nowmeta").textContent=detail(t);
+  }
+  const filter=$("menu").querySelector('[data-a="mood"]');
+  if(filter&&T[S.menu])filter.textContent="Show only "+moodLabel(T[S.menu].tags[0]);
+}
+/* ---------- context menu, keyboard, states ---------- */
+function clampMenu(){const m=$("menu");m.style.left=Math.max(8,Math.min(parseFloat(m.style.left)||8,innerWidth-m.offsetWidth-8))+"px";m.style.top=Math.max(8,Math.min(parseFloat(m.style.top)||8,innerHeight-m.offsetHeight-8))+"px";}
+function openMenu(x, y, i, fromQuickList = false){
+  const t = T[i]; if (!t) return;
+  contextToolbar.close();
+  S.menu = i;
+  // The reveal entry is always listed. Without the local server it explains
+  // itself on click instead of silently not existing, which just looks broken.
+  $("menu").innerHTML =
+    (fromQuickList ? '' : '<button data-a="quick-add">Add to Quick List</button>') +
+    '<button data-a="reveal"' + (apiOk ? '' : ' class="needs-server"') +
+      ' title="' + (apiOk ? 'Open Explorer with this file selected'
+                         : 'Needs the local server - start.bat attaches it') +
+      '">Select in Explorer</button>' +
+    '<button data-a="mood">Show only ' + esc(moodLabel(t.tags[0])) + '</button>' +
+    '<button data-a="title">Copy title</button>' +
+    '<button data-a="path">Copy file path</button>';
+  const m = $("menu");
+   m.append(contextEdits);syncToolbar();
+   m.style.display = "block";
+   m.style.left = Math.max(8,Math.min(x, window.innerWidth - m.offsetWidth - 8)) + "px";
+   m.style.top = Math.max(8,Math.min(y, window.innerHeight - m.offsetHeight - 8)) + "px";
+  probeApi();   // a server that came up late must not leave the menu stale
+}
+ function closeMenu(){ $("menu").style.display = "none"; S.menu = -1; contextToolbar.close(); }
+$("menu").addEventListener("mouseleave", e => {if(!$("menu").contains(e.relatedTarget))closeMenu();});
+function copyText(text, label){
+  if (!(navigator.clipboard && navigator.clipboard.writeText)){
+    toast("Clipboard unavailable in this browser"); return;
+  }
+  navigator.clipboard.writeText(text).then(
+    () => toast(label + " copied"),
+    () => toast("Could not copy " + label.toLowerCase()));
+}
+async function reveal(t){
+  if (!apiOk) await probeApi();
+  if (!apiOk){
+    toast("Select in Explorer needs the local server: " + apiWhy +
+          ". Run start.bat and use the tab it opens.");
+    return;
+  }
+  try {
+    const r = await fetch(API + "/api/reveal", {
+      method: "POST",
+      headers: {"Content-Type": "text/plain;charset=UTF-8"},
+      body: JSON.stringify({path: t.path})
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) toast("Reveal refused: " + (d.error || r.status));
+  } catch (e) {
+    apiOk = false; apiWhy = "the connection dropped";
+    toast("Could not reach the server: " + ((e && e.message) || "unknown"));
+  }
+}
+/* ---------- library settings ---------- */
+const DLG = $("dlg");
+const NO_LIBRARY_CHANGES = "Library and Map has no new changes.";
+let dlgTimer = null, dlgSawScan = false, dlgStale = false, mapUpdatePending = false, mapRebuildPending = false, scanRequestPending = false;
+let smartTagsReady = false;
+let submittedMoods = null;
+let mapTransferBusy = false, transferPreview = null;
+function mapIsScanning(){return ["tagging","scanning"].includes($("ops").dataset.state);}
+function syncMapActionButtons(scanning=mapIsScanning()){
+  const busy=scanning||mapUpdatePending||scanRequestPending||mapTransferBusy;
+  const changes=drift||hasUnappliedMoods()||unappliedOverrides.size>0;
+  for(const id of ["group-save","reload-map"]){
+    const button=$(id);
+    const label=busy&&!mapRebuildPending?"Updating...":"Update Map";
+    const title=busy?"Updating the map":
+      drift?"Update the map; missing audio tags may trigger a Smart Rebuild":"Update and load the map while preserving coordinates";
+    button.querySelector(".map-action-label").textContent=label;button.title=title;
+    button.disabled=busy;
+    button.classList.toggle("update-needed",!mapRebuildPending&&(busy||changes));
+  }
+  const rebuild=$("rebuild-all");
+  rebuild.disabled=busy;
+  rebuild.querySelector(".map-action-label").textContent=mapRebuildPending?"Rebuilding...":"Smart Rebuild";
+  rebuild.classList.toggle("update-needed",mapRebuildPending||(!busy&&smartTagsReady));
+  for(const id of ["full-rebuild","export-map","import-map"])$(id).disabled=busy;
+}
+function syncBottomNotice(){
+  const hasStatus=!!$("group-status").textContent;
+  const hasFolderStatus=!!$("folder-status").textContent;
+  $("dlg-reload-message").hidden=!dlgStale||hasStatus||hasFolderStatus;
+  $("group-status").hidden=!hasStatus;
+  $("folder-status").hidden=!hasFolderStatus;
+  $("dlg-reload").hidden=!dlgStale&&!hasStatus&&!hasFolderStatus;
+}
+function setGroupStatus(message){
+  $("group-status").textContent=message;
+  syncBottomNotice();
+}
+let drift = false;          // the library looks newer than the CSV: show the hint
+const dlgOpen = () => DLG.classList.contains("open");
+let folderNoticeTimer, panelGeneration=0;
+function clearFolderNotice(){clearTimeout(folderNoticeTimer);$("folder-status").textContent="";syncBottomNotice();}
+function folderNotice(message,generation){
+  if(!dlgOpen()||generation!==panelGeneration)return;
+  clearTimeout(folderNoticeTimer);$("folder-status").textContent=message;syncBottomNotice();
+  folderNoticeTimer=setTimeout(clearFolderNotice,3000);
+}
+
+async function apiJSON(path, payload){
+  try {
+    const opts = payload === undefined ? {} : {
+      method: "POST",
+      headers: {"Content-Type": "text/plain;charset=UTF-8"},
+      body: JSON.stringify(payload)
+    };
+    const r = await fetch(API + path, opts);
+    return await r.json().catch(() => ({}));
+  } catch (e) { return null; }
+}
+const clock = ts => {
+  if (!ts) return "";
+  try { return new Date(ts * 1000).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}); }
+  catch (e) { return ""; }
+};
+const dayClock = ts => {
+  if (!ts) return "";
+  try {
+    return new Date(ts * 1000).toLocaleString([],
+      {day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit"});
+  } catch (e) { return ""; }
+};
+function renderSources(s){
+  const unavailable=new Set(s.unavailable_roots||[]);
+  const missingClass=path=>unavailable.has(path)?" missing":"";
+  const rows = ['<div class="src'+missingClass(s.music_dir)+'"><span class="tag">library</span><span class="p" title="' +
+    esc(s.music_dir || "") + '">' + esc(s.music_dir || "") + '</span>' +
+    '<button data-editlib="1" title="Change the music library folder" ' +
+    'aria-label="Change the music library folder">Edit</button></div>'];
+  (s.folders || []).forEach(f => {
+    rows.push('<div class="src'+missingClass(f)+'"><span class="tag">extra</span><span class="p" title="' + esc(f) + '">' +
+      esc(f) + '</span><button data-editextra="' + esc(f) + '" title="Change this extra library folder" aria-label="Edit ' +
+      esc(f) + '">Edit</button><button data-drop="' + esc(f) + '" title="Remove from the map" aria-label="Remove ' +
+      esc(f) + '">×</button></div>');
+  });
+  const markup=rows.join("");
+  if($("dlg-src").dataset.rendered!==markup){$("dlg-src").innerHTML=markup;$("dlg-src").dataset.rendered=markup;}
+}
+function showProcess(mode,p){
+  const busy=mode==="tagging"||mode==="scanning", eta=p.eta==null?"":" · about "+Math.ceil(p.eta)+" s left in this stage";
+  const label=busy?(p.label||mode)+eta:"Open library and map settings";
+  $("ops").dataset.state=mode;$("ops").classList.toggle("active",busy);
+  $("ops").title=$("settings").title=label;
+  const percent=p.percent==null?"…":p.percent+"%";
+  for(const prefix of ["","dlg-"]){
+    const meter=$(prefix+"busy");
+    meter.hidden=!busy;meter.title=label;
+    $(prefix+"progress").textContent=percent;
+  }
+}
+function reloadMap(message="Map Updated", confirmedMoods=null, fitOnReload=false, namedView=null){
+  const panelOpen=dlgOpen();
+  const keepDraft=hasUnappliedMoods()&&JSON.stringify(draft.filter(Boolean))!==confirmedMoods;
+  try{
+    if(fitOnReload)sessionStorage.removeItem("refreshCamera");
+    else sessionStorage.setItem("refreshCamera",JSON.stringify(view));
+    if(namedView)sessionStorage.setItem("mapRefreshNamedView",JSON.stringify(namedView));
+    else sessionStorage.removeItem("mapRefreshNamedView");
+    if(panelOpen||keepDraft){
+      sessionStorage.setItem("mapRefreshPanel",JSON.stringify({open:panelOpen,draft:keepDraft?draft:null}));
+    }else sessionStorage.removeItem("mapRefreshPanel");
+    sessionStorage.setItem("mapRefreshNotice",message);
+  }catch{if(!fitOnReload&&(panelOpen||keepDraft))return false;}
+  location.reload();
+  return true;
+}
+function restorePanelAfterRefresh(){
+  let saved;
+  try{
+    saved=JSON.parse(sessionStorage.getItem("mapRefreshPanel"));
+    sessionStorage.removeItem("mapRefreshPanel");
+  }catch{return;}
+  if(!saved)return;
+  if(Array.isArray(saved.draft)){draft=saved.draft;renderMoods();}
+  if(saved.open!==false)openSettings();
+}
+let restoredCamera=false;
+try{const v=JSON.parse(sessionStorage.getItem("refreshCamera"));if(v&&[v.k,v.ox,v.oy].every(Number.isFinite)){Object.assign(view,v);restoredCamera=true;}sessionStorage.removeItem("refreshCamera");}catch{}
+try{const notice=sessionStorage.getItem("mapRefreshNotice");if(notice){sessionStorage.removeItem("mapRefreshNotice");showMapNotice(notice==="1"?"Map Updated":notice);}}catch{}
+function renderStatus(s){
+  renderOnline();
+  const scanning = s.state === "scanning";
+  $("dlg-reset-edits").disabled = scanning || editPending;
+  $("dlg-add").disabled = scanning || mapUpdatePending || scanRequestPending || mapTransferBusy;
+  $("dlg-src").inert = scanning || mapUpdatePending || scanRequestPending || mapTransferBusy;
+  const bits = [s.tracks + " tracks"];
+  bits.push(scanning
+    ? (s.stage === "import" ? "importing map…" : s.stage === "tagger" ? "tagging songs…" : "building the map…")
+    : (s.scanned_at ? "scanned " + clock(s.scanned_at)
+      : (s.map_built_at ? "map built " + dayClock(s.map_built_at) : "no map yet")));
+  if (s.summary) bits.push(s.summary.replace(/^Library:\s*/, ""));
+  if (s.error) bits.push("error: " + s.error);
+  $("dlg-state").textContent = bits.join(" · ");
+  const scanBtn = $("dlg-scan");
+  scanBtn.hidden = !scanning || s.stage==="import";
+  // The hint never starts an update by itself, and both
+  // copies (sidebar + dialog) disappear the moment a scan is running.
+  const rootsAvailable=s.scan_roots_available!==false;
+  const missingLibrary=!rootsAvailable;
+  const missingTags=!scanning && rootsAvailable ? Number(s.missing_essentia)||0 : 0;
+  const unappliedTags=!scanning && rootsAvailable ? Number(s.unapplied_essentia)||0 : 0;
+  smartTagsReady=unappliedTags>0;
+  drift = rootsAvailable && !scanning && !!s.changed && !s.error;
+  const tagNotice=s.update_requires_rebuild && drift
+    ? "New tracks need Essentia tags. Update Map will run Smart Rebuild; existing dots may move."
+    : missingTags && !drift
+    ? `${missingTags} ${missingTags===1?"track needs":"tracks need"} Essentia tags — ` +
+      (s.essentia_available?"use Smart Rebuild to retry.":"Essentia is unavailable.")
+    : smartTagsReady && !drift ? "New Essentia tags are ready — use Smart Rebuild to apply them. Dots may move." : "";
+  $("changed").hidden = !drift && !missingLibrary && !tagNotice;
+  $("changed-message").textContent=missingLibrary
+    ?"Library folder not found. Open Control Panel and use Edit to choose its new location."
+    :tagNotice||"Changes have been detected — use Update Map to include them.";
+  const offerSmart = !drift && (smartTagsReady || (missingTags>0 && s.essentia_available));
+  $("changed-scan").hidden=missingLibrary||(!drift&&!offerSmart);
+  $("changed-scan").textContent=offerSmart?"Smart Rebuild":"Update Map";
+  $("changed-scan").title=offerSmart?"Rebuild the layout using audio tags":"Update the map with library changes";
+  $("changed-scan").dataset.action=offerSmart?"rebuild":"update";
+  $("dlg-note").textContent=missingLibrary
+    ?"Configured library folders are unavailable. Use Edit in the Control Panel to choose a valid folder."
+    :tagNotice||"Changes have been detected — press Update Map to include them.";
+  $("dlg-note").hidden = $("changed").hidden;
+  dlgStale = Number(s.scanned_at)*1000 > performance.timeOrigin;
+  const restored=s.summary==="Library: folder restored; saved tags and embeddings reused.";
+  const completed=s.state==="idle"&&dlgStale&&!s.error&&s.summary!=="scan stopped";
+  const updated = s.repair_rebuild ? "Smart Rebuild complete" : "Map Updated";
+  const imported=s.summary?.startsWith("Imported ");
+  if(completed&&!mapTransferBusy&&reloadMap(imported?s.summary:missingTags
+    ? `${updated} · ${missingTags} ${missingTags===1?"track still needs":"tracks still need"} Essentia tags`
+    : restored?"Folder restored. No new audio analysis needed.":updated,submittedMoods,imported))return;
+  if (!scanning && dlgSawScan){
+    dlgSawScan=false;
+    mapUpdatePending=false;
+    mapRebuildPending=false;
+    submittedMoods=null;
+    if(s.error)setGroupStatus(s.error);
+    else setGroupStatus(completed?"Map updated. Reload this tab to see the result.":s.summary==="scan stopped"?"Update stopped.":"");
+  }
+  if(!scanning && moodBuildPending && (dlgStale || s.error || s.summary==="scan stopped")){
+    moodBuildPending=false;
+    groupNotice=s.error || s.summary==="scan stopped"
+      ? "Mood tags saved · Map update incomplete"
+      : "Mood tags updated";
+    showGroupNotice();
+  }
+  const mode=scanning?(s.stage==="tagger"?"tagging":"scanning"):"idle";
+  syncMapActionButtons(scanning);
+  showProcess(mode,s.progress||{});
+  syncBottomNotice();
+  renderSources(s);
+}
+let statusRequest=0;
+async function pollStatus(){
+  const request=++statusRequest;
+  if (!apiOk) await probeApi();
+  if (!apiOk){ renderOffline(); return; }
+  const s = await apiJSON("/api/status");
+  if(request!==statusRequest)return;
+  if (s && s.state) renderStatus(s);
+  else renderOffline();
+}
+// Cheap background nudge: the server caches the answer (Config.DRIFT_TTL), and
+// a hidden tab asks for nothing at all.
+async function pollDrift(){
+  if (document.hidden) return;
+  const request=++statusRequest;
+  if (!apiOk) await probeApi();
+  if (!apiOk) return;
+  const s = await apiJSON("/api/status");
+  if(request!==statusRequest)return;
+  if (s && s.state) renderStatus(s);
+}
+function renderOffline(){
+  showProcess("idle",{});
+  drift = false;
+  smartTagsReady = false;
+  $("changed").hidden = true;
+  $("dlg-note").hidden = true;
+  $("dlg-state").textContent = "Not connected: " + apiWhy;
+  ["dlg-scan", "dlg-add", "dlg-out", "dlg-reset-edits", "rebuild-all", "full-rebuild", "export-map", "import-map", "group-save", "reload-map"].forEach(id => { $(id).disabled = true; });
+  $("dlg-scan").hidden = true;
+  $("dlg-retry").hidden = false;
+  $("dlg-reload").hidden = true;
+  $("dlg-src").innerHTML = ""; delete $("dlg-src").dataset.rendered;
+}
+function renderOnline(){
+  $("dlg-retry").hidden = true;
+  $("dlg-scan").disabled = false;
+  $("dlg-add").disabled = false;
+  $("dlg-out").disabled = false;
+  $("dlg-reset-edits").disabled = editPending;
+}
+function openSettings(){
+  panelGeneration++;clearFolderNotice();
+  refreshProfileLists();
+  DLG.classList.add("open");
+  DLG.setAttribute("aria-hidden", "false");
+  setMoodSplit(moodSplitFraction,false);
+  for(const el of ruleFields)resizeRuleField(el);
+
+  renderOnline();
+  pollStatus();
+  clearInterval(dlgTimer);
+  dlgTimer = setInterval(() => { if (dlgOpen()) pollStatus(); }, 1500);
+}
+
+const PROFILE_DEFAULT = {k:1,ox:0,oy:0,opacity:.8,width:390,recent:3,query:"",vocals:"all",group:"",sort:"title"};
+function mapProfile(){
+  return {...view,opacity:zoneAlpha,width:Math.max(280,$("side").offsetWidth),recent,
+    query:$("q").value,vocals:S.voc,group:S.tag||"",sort:S.sort};
+}
+function applyMapProfile(p,fit=true){
+  zoneAlpha=p.opacity; $("zone-op").value=String(zoneAlpha*100);
+  $("op-value").value=Math.round(zoneAlpha*100)+"%";
+  recent=p.recent; $("recent").value=String(recent);
+  $("q").value=p.query; S.q=p.query.trim().toLowerCase();
+  $("qclear").classList.toggle("show",!!p.query);
+  S.voc=p.vocals==="new"&&!recent?"all":p.vocals; $("voc").value=S.voc;
+  S.tag=p.group||null; S.sort=p.sort;
+  setSide(p.width,false); renderLegend(); renderSort(); refresh();if(fit)fitFullMap();
+}
+const profilePickers=new Map();
+const profileIcons={
+  "Save As":'<path d="M7 3h10l3 3v14a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z"/><path d="M10 3v6h7V3M10 21v-8h7v8M4 7v12"/>',
+  Delete:'<path d="M4 7h16M10 4h4m-8 3 1 13h10l1-13M10 10v7m4-7v7"/>'
+};
+function profileCall(kind,action,extras={}){
+  return moodRequest("/api/profiles",{kind,action,...extras});
+}
+const SAVED_MAP_KEY="sogravisSavedMap";
+function rememberedSavedMap(){try{return localStorage.getItem(SAVED_MAP_KEY)||"";}catch{return "";}}
+let verifiedSavedMap="",savedMapGeneration=0;
+function activeSavedMap(){return verifiedSavedMap;}
+function setActiveSavedMap(name){
+  savedMapGeneration++;verifiedSavedMap=name;
+  try{if(name)localStorage.setItem(SAVED_MAP_KEY,name);else localStorage.removeItem(SAVED_MAP_KEY);}catch{}
+  showMapProfile();
+}
+function savedMapCall(action,extras={}){return moodRequest("/api/saved-maps",{action,...extras});}
+function restoreRememberedSavedMap(names,name,generation){
+  if(name&&generation===savedMapGeneration&&!verifiedSavedMap&&rememberedSavedMap()===name&&names.includes(name)){
+    verifiedSavedMap=name;showMapProfile();
+  }
+}
+async function verifyRememberedSavedMap(){
+  const name=rememberedSavedMap(),generation=savedMapGeneration;
+  if(!name)return;
+  try{const {names}=await savedMapCall("list");restoreRememberedSavedMap(names,name,generation);}catch{}
+}
+async function saveNamedMap(name,replace=false){
+  await savedMapCall("save",{name,view:mapProfile(),...(replace?{replace:true}:{})});
+}
+async function promptSaveCurrentMap(){
+  const name=await confirmAction("Save current map","The map will be saved as a shareable JSON file in user_data/exports/maps/. Choose a name (1–40 characters).",{name:"filename",button:"Save"});
+  if(!name)return false;
+  await saveNamedMap(name);
+  setActiveSavedMap(name);
+  return true;
+}
+async function refreshSavedMapMenu(){
+  const list=$("saved-map-list");
+  const remembered=rememberedSavedMap(),generation=savedMapGeneration;
+  try{
+    const {names}=await savedMapCall("list");
+    restoreRememberedSavedMap(names,remembered,generation);
+    list.replaceChildren();
+    names.sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase())||a.localeCompare(b));
+    for(const name of names){
+      const row=document.createElement("div"),load=document.createElement("button"),rename=document.createElement("button"),remove=document.createElement("button");
+      row.className="profile-row";load.className="profile-load";load.textContent=name;load.title=`Open ${name}`;
+      load.onclick=async()=>{
+        if(!canTransferMap())return;
+        savedMapGeneration++;
+        setTransferBusy(true);
+        $("switch-notice").textContent="Switching coordinate map…";
+        $("switch-notice").hidden=false;
+        try{
+          const preview=await savedMapCall("preview",{name});
+          const missing=preview.roots.filter((_,i)=>!preview.selections[i]);
+          const missingText=missing.length?` Missing original folders: ${missing.join("; ")}.`:"";
+          if(!preview.selections.some(Boolean))throw Error(`No saved map folders are available.${missingText} The current map was not changed.`);
+          const current=activeSavedMap();
+          if(current&&current!==name){
+            try{await saveNamedMap(current,true);}
+            catch(e){throw Error(`Current map was not saved: ${e.message}`);}
+          }
+          closeMapProfileMenu();
+          setGroupStatus("Checking tracks and preparing the map…");
+          try{
+            const r=await apiJSON("/api/map-import",{token:preview.token});
+            if(!r?.ok)throw Error(r?.error||"Could not import the map.");
+            if(!r.matched)throw Error("No tracks matched. The current map was not changed.");
+            setActiveSavedMap(name);
+            const message=`Map coordinates imported successfully. Imported ${r.matched} tracks; ${r.unmatched} unmatched.${missingText}`+
+              (r.compatible?"":" CLAP settings differ; Update Map will regenerate incompatible embeddings.");
+            setGroupStatus(message);
+            if(!reloadMap(message,null,true,preview.view))toast(message);
+          }catch(e){throw Error(`Import failed: ${e.message}${missingText}`);}
+        }catch(e){setGroupStatus(e.message);toast(e.message);}
+        finally{$("switch-notice").hidden=true;setTransferBusy(false);pollStatus();}
+      };
+      rename.textContent="Rename";rename.setAttribute("aria-label",`Rename ${name}`);
+      rename.onclick=()=>{
+        savedMapGeneration++;
+        const input=document.createElement("input");input.value=name;input.setAttribute("aria-label",`New name for ${name}`);
+        input.oninput=e=>{if(!e.isComposing)limitMapName(input);};
+        input.oncompositionend=()=>limitMapName(input);
+        row.replaceChild(input,load);input.focus();input.select();
+        const finish=async()=>{const value=input.value;if(!value||value===name){refreshSavedMapMenu();return;}
+          try{await savedMapCall("rename",{name,newName:value});if(activeSavedMap()===name)setActiveSavedMap(value);await refreshSavedMapMenu();}
+          catch(e){toast(e.message);input.focus();}};
+        input.onkeydown=e=>{if(e.key==="Enter")finish();else if(e.key==="Escape"){e.stopPropagation();refreshSavedMapMenu().then(()=>$("map-profile-toggle").focus());}};
+        rename.textContent="Save";rename.onclick=finish;
+      };
+      remove.className="profile-delete";remove.type="button";remove.title=`Delete ${name}`;remove.setAttribute("aria-label",`Delete ${name}`);
+      remove.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+profileIcons.Delete+'</svg>';
+      remove.onclick=async()=>{
+        savedMapGeneration++;
+        if(!await confirmAction(`Delete “${name}”?`,"This permanently deletes the saved map, not the current map or audio.",{warning:true,button:"Delete"}))return;
+        try{await savedMapCall("delete",{name});if(activeSavedMap()===name)setActiveSavedMap("");await refreshSavedMapMenu();toast(`Deleted “${name}”.`);}catch(e){toast(e.message);}
+      };
+      row.append(load,rename,remove);list.append(row);
+    }
+    if(!names.length)list.textContent="No saved maps yet.";
+  }catch(e){list.textContent="Saved maps unavailable: "+e.message;}
+}
+function closeMapProfileMenu(){
+  $("map-profile-menu").hidden=true;$("map-profile-toggle").setAttribute("aria-expanded","false");
+}
+$("map-profile-toggle").onclick=()=>{const menu=$("map-profile-menu");if(!menu.hidden){closeMapProfileMenu();return;}menu.hidden=false;$("map-profile-toggle").setAttribute("aria-expanded","true");refreshSavedMapMenu();};
+$("saved-map-save").onclick=async()=>{if(!canTransferMap())return;savedMapGeneration++;try{if(await promptSaveCurrentMap()){await refreshSavedMapMenu();toast("Current map saved.");}}catch(e){toast(e.message);}};
+$("saved-map-update").onclick=async()=>{const name=activeSavedMap();if(!name||!canTransferMap())return;const button=$("saved-map-update");button.disabled=true;try{await saveNamedMap(name,true);toast(`Updated “${name}”.`);}catch(e){toast(e.message);}finally{button.disabled=false;}};
+document.addEventListener("click",e=>{if(!$("map-profiles").contains(e.target)&&!$("reset-confirm").contains(e.target))closeMapProfileMenu();});
+$("map-profiles").addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("map-profile-menu").hidden){e.stopPropagation();closeMapProfileMenu();$("map-profile-toggle").focus();}});
+ function showMapProfile(){
+   const name=activeSavedMap();
+   const label=$("map-profile-name");
+   label.textContent=name;
+   label.title=name;
+   label.hidden=!name;
+   $("saved-map-update").hidden=!name;
+   $("saved-map-update").title=name?`Update saved map ${name}`:"";
+   $("map-profile-toggle").setAttribute("aria-label",name?`Saved maps: ${name}`:"Saved maps");
+ }
+ showMapProfile();
+ verifyRememberedSavedMap();
+async function loadDefaultMoods(){
+  const r=await profileCall("mood","load",{name:"Default"});
+  if(r.warning)toast(r.warning);
+  return r.value;
+}
+async function refreshProfileLists(){
+  for(const [kind,{select,deleteButton,renderPicker}] of profilePickers){
+    try{
+      let selected=select.value;
+      if(kind==="mood" && !select.dataset.initialized){
+        try {selected=localStorage.getItem("sogravisMoodProfile")||"";} catch {}
+        select.dataset.initialized="1";
+      }
+      const {names}=await profileCall(kind,"list");
+      select.replaceChildren(new Option("Default",""),...names.map(n=>new Option(n,n)));
+      if(names.includes(selected))select.value=selected;
+      select.dataset.active=select.value;
+      deleteButton.disabled=!select.value;
+      renderPicker();
+    }catch{} // Settings already shows connection status.
+  }
+}
+for(const kind of ["mood"]){
+  const row=document.createElement("div"), title=document.createElement("strong"), actions=document.createElement("div");
+  title.textContent=kind==="mood"?"Mood Profiles":"Map Profiles"; actions.className="r";
+  const select=document.createElement("select");
+  select.ariaLabel=title.textContent; select.add(new Option("Default",""));select.hidden=true;
+  const picker=document.createElement("details"), summary=document.createElement("summary"), choices=document.createElement("div");
+  picker.className="profile-picker";summary.setAttribute("aria-label",title.textContent);
+  choices.className="profile-options";picker.append(summary,choices,select);
+  row.append(title,actions); actions.append(picker); $("profiles").append(row);
+  function renderPicker(){
+    summary.textContent=select.selectedOptions[0]?.textContent || "Default";
+    choices.replaceChildren();
+    const options=[...select.options].filter(o=>o.value!==select.value);
+    if(!options.length){const note=document.createElement("span");note.className="empty";note.textContent="No other saved profiles";choices.append(note);}
+    for(const option of options){
+      const b=document.createElement("button");b.type="button";b.textContent=option.textContent;
+      b.title=`Load the ${option.textContent} profile`;
+      b.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event("change"));picker.open=false;summary.focus();};
+      choices.append(b);
+    }
+  }
+  picker.addEventListener("keydown",e=>{
+    if(!picker.open)return;
+    if(e.key==="Escape"){e.preventDefault();e.stopPropagation();picker.open=false;summary.focus();}
+    else navigateOptions(e,choices);
+  });
+  document.addEventListener("click",e=>{if(!picker.contains(e.target))picker.open=false;});
+  renderPicker();
+  let busy=false;
+  function button(label,run){
+    const b=document.createElement("button"); b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+profileIcons[label]+'</svg>'; b.title=label; b.setAttribute("aria-label",label+" "+title.textContent); actions.append(b);
+    b.onclick=async()=>{
+      if(busy)return;
+      busy=true;
+      try{await run();}catch(e){toast(e.message);}finally{busy=false;}
+    };
+    return b;
+  }
+  async function loadSelectedProfile(){
+    const name=select.value;
+    const value=name?(await profileCall(kind,"load",{name})).value:kind==="mood"?await loadDefaultMoods():PROFILE_DEFAULT;
+    if(kind==="mood"){
+      draft=structuredClone(value);renderMoods();markMoodDraftSaved();
+      toast(`Loaded “${name||"Default"}”.`);
+    }else applyMapProfile(value);
+  }
+  async function save(as){
+    const name=as?await confirmAction("Save new profile","Choose a name for this profile.",{name:true,button:"Save"}):select.value;
+    if(!name)return;
+    if(!as && !await confirmAction(`Overwrite “${name}”?`,"Replace the saved profile with the current settings.",{warning:true,button:"Save"}))return;
+    const value=kind==="mood"?draft.filter(Boolean):mapProfile();
+    await profileCall(kind,"save",{name,value,overwrite:!as});
+    await refreshProfileLists();select.value=name;select.dataset.active=name;deleteButton.disabled=false;renderPicker();
+    if(kind==="mood")markMoodDraftSaved();
+    try{localStorage.setItem("sogravisMoodProfile",name);}catch{}
+    toast(`Saved “${name}”.`);
+  }
+  select.onchange=async()=>{
+    const previous=select.dataset.active||"";
+    deleteButton.disabled=!select.value;renderPicker();
+    try{
+      await loadSelectedProfile();
+      select.dataset.active=select.value;
+      try{localStorage.setItem("sogravisMoodProfile",select.value);}catch{}
+    }catch(e){select.value=previous;renderPicker();toast(e.message);}
+  };
+  button("Save As",()=>save(true));
+  const deleteButton=button("Delete",async()=>{
+    const name=select.value;if(!name)return;
+    if(!await confirmAction(`Delete “${name}”?`,"This saved profile will be permanently deleted. The current map and mood draft will not change.",{warning:true,button:"Delete"}))return;
+     await profileCall(kind,"delete",{name});select.value="";select.dataset.active="";try{localStorage.removeItem("sogravisMoodProfile");}catch{}await refreshProfileLists();toast(`Deleted “${name}”.`);
+  });
+  deleteButton.disabled=true;
+  addMoodCsvImport(actions);
+  const reset=$(kind==="map"?"dlg-reset-edits":"dlg-mood-reset");
+  reset.title="Reset";reset.setAttribute("aria-label",reset.textContent);reset.textContent="↺";
+  profilePickers.set(kind,{select,deleteButton,renderPicker});
+}
+async function closeSettings(){
+  if(moodDraftDirty()){
+    const profile=profilePickers.get("mood")?.select.value||"";
+    const save=await confirmAction(
+      profile?`Save changes to “${profile}” before exiting?`:"Discard unsaved Default mood changes?",
+      profile?"Your mood edits will be saved to this profile before closing.":"Default cannot be overwritten. Cancel to return to the editor and use Save As to keep your edits in a separate profile.",
+      {button:profile?"Save & exit":"Discard & exit",cancelButton:profile?"Discard Changes":"Cancel"});
+    if(!profile&&!save)return;
+    if(profile&&save){
+      try{
+        await profileCall("mood","save",{name:profile,value:draft.filter(Boolean),overwrite:true});
+        markMoodDraftSaved();toast(`Saved “${profile}”.`);
+      }catch(e){toast(`Could not save profile: ${e.message}`);return;}
+    }else{
+      draft=JSON.parse(moodDraftBaseline);renderMoods();
+    }
+  }
+  if(!moodBuildPending && !dlgStale){
+    groupNotice=hasNewGroupTags()?"Mood tags created · Unsaved draft":"";
+    showGroupNotice(5000);
+  }
+  DLG.classList.remove("open");
+  panelGeneration++;clearFolderNotice();
+  closeRulePicker();
+  DLG.setAttribute("aria-hidden", "true");
+  clearInterval(dlgTimer); dlgTimer = null;
+}
+$("settings").onclick = openSettings;
+$("dlg-x").onclick = closeSettings;
+$("dlg-gear").onclick = () => { $("map-settings").showModal(); $("map-settings-close").focus(); };
+$("map-settings-close").onclick = () => { $("map-settings").close(); $("dlg-gear").focus(); };
+$("map-settings").addEventListener("keydown", e => e.stopPropagation());
+let supportOpener = null;
+function openSupport(opener){ supportOpener = opener; $("support-back").textContent = opener === $("header-support") ? "← Back to Map" : "← Back to Settings"; $("support-dialog").showModal(); $("support-back").focus(); }
+$("support-button").onclick = () => openSupport($("support-button"));
+$("header-support").onclick = () => openSupport($("header-support"));
+$("support-back").onclick = () => $("support-dialog").close();
+$("support-dialog").addEventListener("keydown", e => e.stopPropagation());
+$("support-dialog").addEventListener("close", () => { if(supportOpener) supportOpener.focus(); supportOpener = null; });
+$("map-settings").addEventListener("close", () => { if(dlgOpen()) $("dlg-gear").focus(); });
+$("dlg-retry").onclick = () => { pollStatus(); };
+async function startScan(){
+  if(mapTransferBusy||scanRequestPending||mapUpdatePending||mapIsScanning())return;
+  scanRequestPending=true;
+  $("dlg-scan").disabled=true;
+  syncMapActionButtons();
+  let r;
+  try{r=await apiJSON("/api/scan", {});}
+  finally{scanRequestPending=false;}
+  if (!r) { toast("Server not reachable"); pollStatus(); return; }
+  if (!r.ok) {
+    setGroupStatus(r.error || "Scan could not start");
+    pollStatus();
+    return;
+  }
+  if(r.unchanged){
+    dlgSawScan=false;
+    setGroupStatus(NO_LIBRARY_CHANGES);
+    pollStatus();return;
+  }
+  dlgSawScan = true; pollStatus();
+}
+async function stopScan(){
+  const r = await apiJSON("/api/stop", {});
+  if (!r) { toast("Server not reachable"); return; }
+  toast(r.ok ? "Stopping the scan…" : "No scan is running");
+  mapUpdatePending = false;
+  mapRebuildPending = false;
+  submittedMoods = null;
+  dlgSawScan = false;          // a stopped scan changed nothing to reload
+  pollStatus();
+}
+$("dlg-scan").onclick = stopScan;
+ $("changed-scan").onclick = () => {
+   openSettings();
+   if($("changed-scan").dataset.action==="rebuild")runRebuild(false);
+   else runMapAction();
+ };
+ $("dlg-add").onclick = async () => {
+  const btn = $("dlg-add");
+  const generation=panelGeneration;
+  btn.disabled = true; btn.textContent = "Waiting for folder…";
+  const r = await apiJSON("/api/add-source", {});
+  btn.disabled = false; btn.textContent = "Add folder…";
+  if (!r) { folderNotice("Server not reachable",generation); return; }
+  if (r.cancelled) return;
+  if (r.error) { folderNotice("Add folder: " + r.error,generation); pollStatus(); return; }
+  if(r.unchanged){
+    folderNotice(NO_LIBRARY_CHANGES,generation);
+    pollStatus();return;
+  }
+  if(!r.scanning){
+    folderNotice(r.error||"Folder added, but the scan could not start.",generation);
+    pollStatus();return;
+  }
+  folderNotice("Added " + r.folder,generation);
+  dlgSawScan = true; pollStatus();
+};
+$("dlg-out").onclick = () => apiJSON("/api/open-output", {});
+function canTransferMap(){
+  return !mapTransferBusy&&!mapUpdatePending&&!scanRequestPending&&!mapIsScanning();
+}
+function setTransferBusy(value){
+  mapTransferBusy=value;syncMapActionButtons();
+  $("dlg-add").disabled=value||mapIsScanning();
+  $("dlg-src").inert=value||mapIsScanning();
+}
+$("export-map").onclick=async()=>{
+  if(!canTransferMap()||!await confirmAction("Export a portable map?",
+    "The download contains coordinates, tags, CLAP data, moods, and library path hints, but no audio. Export does not change the map; a copy you share cannot be recalled.",
+    {button:"Export Map"})||!canTransferMap())return;
+  setTransferBusy(true);
+  try{
+    if(!await probeApi())throw Error("Start the local server to export the map.");
+    const r=await fetch(API+"/api/map-export");
+    if(!r.ok)throw Error((await r.json()).error||"Could not export the map.");
+    const url=URL.createObjectURL(await r.blob());
+    const link=document.createElement("a");
+    link.href=url;
+    link.download=r.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1]||"Sogravis Map Coordinates.json";
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    toast("Portable map saved to user_data/exports and downloaded.");
+  }catch(e){toast(e.message);}
+  finally{setTransferBusy(false);}
+};
+$("import-map").onclick=()=>{
+  if(canTransferMap())$("import-map-file").click();
+};
+function renderImportFolders(){
+  const box=$("import-folders");
+  box.replaceChildren();
+  transferPreview.roots.forEach((root,index)=>{
+    const selected=transferPreview.selections[index];
+    const row=document.createElement("div"), path=document.createElement("span"), button=document.createElement("button");
+    row.className="src"+(selected?"":" missing");
+    path.className="p";
+    path.textContent=selected?(selected===root?root:`${root} → ${selected}`):`NOT FOUND — ${root}`;
+    path.title=path.textContent;
+    button.textContent="Edit";
+    button.title="Choose the current location of tracks from "+root;
+    button.setAttribute("aria-label",button.title);
+    button.onclick=async()=>{
+      if(mapTransferBusy)return;
+      setTransferBusy(true);box.inert=true;
+      $("apply-map-import").disabled=$("cancel-map-import").disabled=true;
+      try{
+        const r=await apiJSON("/api/map-import-folder",{token:transferPreview.token,index});
+        if(!r?.cancelled && !r?.ok)throw Error(r?.error||"The server did not respond.");
+        if(r?.ok)transferPreview.selections[index]=r.folder;
+      }catch(e){$("import-map-status").textContent=e.message;}
+      finally{
+        box.inert=false;$("cancel-map-import").disabled=false;setTransferBusy(false);
+        renderImportFolders();box.children[index]?.querySelector("button")?.focus();
+      }
+    };
+    row.append(path,button);box.append(row);
+  });
+  $("apply-map-import").disabled=!transferPreview.selections.some(Boolean);
+}
+$("import-map-file").onchange=async e=>{
+  const file=e.target.files?.[0];e.target.value="";
+  if(!file||!canTransferMap())return;
+  setTransferBusy(true);
+  try{
+    if(file.size>64*1024*1024)throw Error("Choose a Sogravis Map JSON file under 64 MB.");
+    if(!await probeApi())throw Error("Start the local server to import a map.");
+    const r=await fetch(API+"/api/map-import-preview",{method:"POST",headers:{"Content-Type":"text/plain"},body:file});
+    const preview=await r.json();
+    if(!r.ok)throw Error(preview.error||"Could not read the map JSON.");
+    transferPreview=preview;
+    $("import-map-title").textContent="Import Map";
+    $("apply-map-import").textContent="Import matching tracks";
+    $("import-map-status").textContent=`${preview.tracks} tracks in the JSON file. No changes have been made.`;
+    renderImportFolders();$("map-import-dialog").showModal();
+  }catch(err){toast(err.message);}
+  finally{setTransferBusy(false);}
+};
+$("cancel-map-import").onclick=()=>$("map-import-dialog").close();
+$("map-import-dialog").addEventListener("cancel", e=>{if(mapTransferBusy)e.preventDefault();});
+$("apply-map-import").onclick=async()=>{
+  if(!canTransferMap()||!await confirmAction("Replace the current map and library folders?",
+    "This replaces the map, track edits, and library folder settings with the verified matches. Your active moods and saved profiles stay unchanged. This cannot be undone in the app. A recovery copy is saved first. No audio files are changed.",
+    {warning:true,button:"Import Map"})||!canTransferMap())return;
+  savedMapGeneration++;
+  const token=transferPreview.token, targetName=transferPreview.savedName||"";
+  const namedView=targetName?transferPreview.view:null;
+  try{
+    const current=activeSavedMap();
+    if(targetName && current!==targetName){
+      if(current)await saveNamedMap(current,true);
+      else if(!await promptSaveCurrentMap())return;
+    }
+  }catch(e){$("import-map-status").textContent=`Current map was not saved: ${e.message}`;return;}
+  if(!canTransferMap())return;
+  setTransferBusy(true);
+  $("map-import-dialog").close();
+  $("map-settings").close();
+  setGroupStatus("Matching audio by file content and preparing the map…");
+  try{
+    const r=await apiJSON("/api/map-import",{token});
+    if(!r?.ok)throw Error(r?.error||"Could not import the map.");
+    setActiveSavedMap(targetName);
+    const message=`Imported ${r.matched} tracks; ${r.unmatched} unmatched.`+
+      (r.compatible?"":" CLAP settings differ; Update Map will regenerate incompatible embeddings.");
+    setGroupStatus(message);
+    if(!reloadMap(message,null,true,namedView))toast(message);
+  }catch(e){setGroupStatus(`Import failed: ${e.message}`);toast(`Import failed: ${e.message}`);}
+  finally{setTransferBusy(false);pollStatus();}
+};
+$("desktop-shortcut").onclick = async () => {
+  const button=$("desktop-shortcut");
+  button.disabled=true;
+  try{
+    const r=await apiJSON("/api/desktop-shortcut",{});
+    toast(r?.ok?"Sogravis Map shortcut is on your Desktop.":r?.error||"Start the local server to create the shortcut.");
+  }finally{button.disabled=false;}
+};
+$("dlg-reset-edits").onclick = async () => {
+  if (editPending) return;
+  if (!await confirmReset("Reset User Edits?", "Restore the detected mood and vocal/instrumental values for all tracks.")){
+    toast("User edits reset cancelled", 5000); return;
+  }
+  if (editPending) return;
+  editPending = true;
+  $("dlg-reset-edits").disabled = true;
+  try {
+    const r = await apiJSON("/api/track-overrides", {resetAll: true});
+    if (!r?.ok) throw Error(r?.error || "Could not reset user edits");
+    T.forEach((_, i) => applyEdit(i, {}));
+    updateShares();
+    refresh();
+    syncMapActionButtons();
+    toast(r.cleared ? "User edits successfully reset to defaults" : "No user edits to reset", 5000);
+  } catch (e) {
+    toast(e.message);
+  } finally {
+    editPending = false;
+    syncToolbar();
+    pollStatus();
+  }
+};
+$("dlg-src").addEventListener("click", async e => {
+  const edit = e.target.closest("button[data-editlib]");
+  if (edit){
+    edit.disabled = true; edit.textContent = "…";
+    const r = await apiJSON("/api/set-library", {});
+    edit.disabled = false; edit.textContent = "Edit";
+    if (!r) { toast("Server not reachable"); return; }
+    if (r.cancelled) return;
+    if (r.error) { toast("Library: " + r.error); return; }
+    if (r.unchanged) { setGroupStatus(NO_LIBRARY_CHANGES); pollStatus(); return; }
+    toast("Library set to " + r.folder + (r.scanning ? " - scanning" : ""));
+    if(!r.scanning&&r.error)setGroupStatus(r.error);
+    dlgSawScan = !!r.scanning; pollStatus();
+    return;
+  }
+  const editExtra=e.target.closest("button[data-editextra]");
+  if(editExtra){
+    const oldLabel=editExtra.textContent;editExtra.disabled=true;editExtra.textContent="…";
+    const r=await apiJSON("/api/edit-source",{path:editExtra.dataset.editextra});
+    editExtra.disabled=false;editExtra.textContent=oldLabel;
+    if(!r){toast("Server not reachable");return;}
+    if(r.cancelled)return;
+    if(r.error){setGroupStatus(r.error);toast("Folder: "+r.error);pollStatus();return;}
+    if(r.unchanged){setGroupStatus(NO_LIBRARY_CHANGES);pollStatus();return;}
+    if(!r.scanning){setGroupStatus(r.error||"Folder updated, but the scan could not start.");pollStatus();return;}
+    setGroupStatus("Folder updated. Scan started…");
+    dlgSawScan=true;pollStatus();
+    return;
+  }
+  const b = e.target.closest("button[data-drop]"); if (!b) return;
+  const r = await apiJSON("/api/remove-source", {path: b.dataset.drop});
+  if (!r) { toast("Server not reachable"); return; }
+  if(r.error){setGroupStatus(r.error);pollStatus();return;}
+  toast("Removed from the map");
+  if(r.unchanged){setGroupStatus(NO_LIBRARY_CHANGES);pollStatus();return;}
+  if(!r.scanning){setGroupStatus("Folder removed, but the scan could not start.");pollStatus();return;}
+  dlgSawScan = true; pollStatus();
+});
+
+$("menu").addEventListener("click", e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const t = T[S.menu]; if (!t){ closeMenu(); return; }
+  else if (b.dataset.a === "path") copyText(t.path, "Path");
+  else if (b.dataset.a === "title") copyText(t.title, "Title");
+  else if (b.dataset.a === "reveal") reveal(t);
+  else if (b.dataset.a === "quick-add") addToQuickList(t);
+  else if (b.dataset.a === "mood"){
+    S.tag = t.tags[0];
+    document.querySelectorAll(".lg").forEach(x => x.classList.toggle("on", x.dataset.tag === S.tag));
+    refresh();
+  }
+  closeMenu();
+});
+document.addEventListener("click", e => {
+  if ($("menu").contains(e.target)) return;
+  closeMenu();
+  if (!$("count-box").contains(e.target)){ showQuickList(false); showMapInfo(false); }
+});
+
+function step(d){
+  if (!S.order.length) return;
+  let p = S.order.indexOf(S.cur);
+  p = p < 0 ? (d > 0 ? 0 : S.order.length - 1)
+            : Math.max(0, Math.min(S.order.length - 1, p + d));
+  S.cur = S.order[p];
+  markCurrent(true); draw();
+}
+document.addEventListener("keydown", e => {
+  if (dlgOpen()){ if (e.key === "Escape"){
+    if(rulePicker.matches(":popover-open")){e.preventDefault();closeRulePicker(true);}
+    else closeSettings();
+  } return; }
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (e.isComposing || e.target.isContentEditable) return;
+  if (e.key === "Escape" && !$("map-info").hidden){
+    showMapInfo(false,$("map-info").contains(e.target));
+    e.preventDefault();
+    return;
+  }
+  if (e.key === "Escape" && !quickPanel.hidden){
+    if ($("menu").style.display === "block") closeMenu();
+    else showQuickList(false, quickPanel.contains(e.target));
+    e.preventDefault();
+    return;
+  }
+  if (/^[0-9]$/.test(e.key) && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey &&
+      !e.target.matches('input:not([type="checkbox"]):not([type="range"]), select, textarea') &&
+      player.dataset.i !== undefined && Number.isFinite(player.duration) && player.duration > 0){
+    e.preventDefault();
+    player.currentTime = player.duration * Number(e.key) / 10;
+    syncTime();
+    return;
+  }
+  if (e.target.id === "split") return;      // the divider handles its own keys
+  if (tag === "input" || tag === "select" || tag === "textarea"){
+    if (e.key === "Escape"){
+      if (e.target.id === "q" && e.target.value) $("qclear").click();
+      else e.target.blur();
+    }
+    return;
+  }
+  if (quickPanel.contains(e.target)) return;
+  if (tag === "button" && (e.key === " " || e.key === "Enter")) return;
+  if (e.key === "/"){ e.preventDefault(); $("q").focus(); return; }
+  if (e.key === "Escape"){ closeMenu(); return; }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp"){
+    e.preventDefault(); step(e.key === "ArrowDown" ? 1 : -1); return;
+  }
+  if (e.key === "Enter" && S.cur >= 0){ e.preventDefault(); play(S.cur,true); return; }
+  if (e.key === " " && S.cur >= 0){ e.preventDefault(); togglePlay(); }
+});
+
+/* ---------- map ---------- */
+let mapBasis=null;
+function mapWorld(x,y){
+  if(!mapBasis)mapBasis={width:Math.max(93,cv.clientWidth),height:Math.max(93,cv.clientHeight)};
+  return [46+x*(mapBasis.width-92),46+y*(mapBasis.height-92)];
+}
+function toScreen(t){ return mapPt(t.x,t.y); }
+function rr(x, y, w, h, r){
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+}
+function grid(){
+  const W = cv.clientWidth, H = cv.clientHeight, step = 44;
+  ctx.fillStyle = "#ffffff09";
+  for (let x = step / 2; x < W; x += step)
+    for (let y = step / 2; y < H; y += step){
+      ctx.beginPath(); ctx.arc(x, y, 1, 0, 6.2832); ctx.fill();
+    }
+}
+function paint(t, i){
+  if(S.tag && t.tags[0]!==S.tag)return;
+  const [sx, sy] = toScreen(t);
+  const cur = i === S.cur, hov = i === S.hover;
+  const r = cur ? 9.5 : (hov ? 8 : 6.2);
+  ctx.globalAlpha = visible(t) ? (cur || hov ? 1 : 0.9) : 0.07;
+  ctx.fillStyle = colorOf(t);
+  if (t.vocals === "vocals"){
+    const q = r * 1.6;
+    rr(sx - q / 2, sy - q / 2, q, q, r * 0.32);
+  } else {
+    ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832);
+  }
+  ctx.fill();
+  if (isNew(t)){
+    ctx.globalAlpha = visible(t) ? 0.95 : 0.1;
+    ctx.strokeStyle = "#f2c46d";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(sx, sy, r + 4.2, 0, 6.2832); ctx.stroke();
+  }
+  if (cur || hov){
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = cur ? "#ffffff" : "#cfd8ea";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+}
+function label(t, i){
+  const [sx, sy] = toScreen(t);
+  const r = i === S.cur ? 9.5 : 8;
+  const text = short(t.title, 34);
+  ctx.font = '600 11.5px system-ui,"Segoe UI",sans-serif';
+  const w = ctx.measureText(text).width + 18, h = 22;
+  const x = Math.max(8, Math.min(sx - w / 2, cv.clientWidth - w - 8));
+  const y = Math.max(8, sy - r - h - 8);
+  rr(x, y, w, h, 7);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#0a0d12ee"; ctx.fill();
+  ctx.strokeStyle = "#3a4457"; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = "#eef2f8"; ctx.fillText(text, x + 9, y + 15);
+}
+
+/* ---------- zones ----------
+   Zone names at k=1, sub-zone names once the map is zoomed in. Outlines are
+   faint gray so the mood colours on the dots stay the loudest thing here. */
+const smooth = (a, b, x) => x <= a ? 0 : x >= b ? 1 : (x - a) / (b - a);
+function mapPt(x, y){
+  const [wx,wy]=mapWorld(x,y);
+  return [wx*view.k+view.ox,wy*view.k+view.oy];
+}
+function canvasRect(id, cr){
+  const r = $(id).getBoundingClientRect();
+  return r.width && r.height ? [r.left - cr.left, r.top - cr.top, r.width, r.height] : null;
+}
+function hullPath(hull){
+  ctx.beginPath();
+  hull.forEach((p, i) => {
+    const [x, y] = mapPt(p[0], p[1]);
+    if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+  });
+  ctx.closePath();
+}
+function zoneAlphas(){
+  return [1 - smooth(1.45, 1.9, view.k), smooth(1.55, 2.05, view.k)];
+}
+function drawZoneHulls(){
+  if (!ZONES.length) return;
+  const [zoneA, subA] = zoneAlphas();
+  if (zoneA > 0.01) ZONES.forEach(z => {
+    hullPath(z.hull);
+    ctx.globalAlpha = 0.17 * zoneA;
+    ctx.strokeStyle = "#c3cee0"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.globalAlpha = 0.045 * zoneA;
+    ctx.fillStyle = "#93a6c4"; ctx.fill();
+  });
+  if (subA > 0.01) ZONES.forEach(z => (z.subs || []).forEach(s => {
+    hullPath(s.hull);
+    ctx.globalAlpha = 0.11 * subA;
+    ctx.strokeStyle = "#c3cee0"; ctx.lineWidth = 1;
+    ctx.setLineDash([4, 5]); ctx.stroke(); ctx.setLineDash([]);
+  }));
+  ctx.globalAlpha = 1;
+}
+// Long zone names wrap to two lines and shrink slightly instead of being cut
+// with an ellipsis: the point of a name is to say what the area holds.
+function wrapTitle(text, maxW, start){
+  const words = String(text).split(/\s+/).filter(Boolean);
+  for (let s = start; s >= 9.5; s -= 0.5){
+    ctx.font = '600 ' + s + 'px system-ui,"Segoe UI",sans-serif';
+    const lines = [];
+    let cur = "";
+    for (const w of words){
+      const next = cur ? cur + " " + w : w;
+      if (cur && ctx.measureText(next).width > maxW){ lines.push(cur); cur = w; }
+      else cur = next;
+    }
+    if (cur) lines.push(cur);
+    if (lines.length <= 2) return {lines, size: s};
+  }
+  // A name with no useful break points: fold the tail into the second line.
+  ctx.font = '600 9.5px system-ui,"Segoe UI",sans-serif';
+  const lines = [];
+  let cur = "";
+  for (const w of words){
+    const next = cur ? cur + " " + w : w;
+    if (cur && ctx.measureText(next).width > maxW){ lines.push(cur); cur = w; }
+    else cur = next;
+  }
+  if (cur) lines.push(cur);
+  return {lines: [lines[0] || "", lines.slice(1).join(" ")], size: 9.5};
+}
+function zoneLabel(x, y, name, n, v, alpha, sub, placed, obstacles, dots, mood){
+  const W = cv.clientWidth, H = cv.clientHeight;
+  const maxW = Math.min(340, W - 32, Math.max(150, W * .4));
+  if (maxW < 24) return;
+  const fit = wrapTitle(name, maxW, sub ? 11 : 13);
+  const size = Math.max(9.5, fit.size);
+  const font1 = '600 ' + size + 'px system-ui,"Segoe UI",sans-serif';
+  const font2 = '500 10.5px system-ui,"Segoe UI",sans-serif';
+  const lineH = size + 3;
+  ctx.font = font1;
+  const w1 = fit.lines.length ? Math.max(...fit.lines.map(l => ctx.measureText(l).width)) : 0;
+  const line2 = (mood ? mood+" · " : "") + n + " · " + Math.round(v * 100) + "% vocals";
+  ctx.font = font2;
+  const statsW = ctx.measureText(line2).width;
+  const w = Math.min(maxW, Math.max(w1, statsW)) + 12;
+  const h = fit.lines.length * lineH + 17;
+  const [sx, sy] = mapPt(x, y);
+  if (sx < -90 || sy < -90 || sx > W + 90 || sy > H + 90 || h + 12 > H) return;
+  const nearby = dots.filter(([dx,dy,r]) =>
+    Math.abs(dx-sx) < 105+w/2+r && Math.abs(dy-sy) < 105+h/2+r);
+  const overlaps = (bx,by,r) => bx < r[0]+r[2]+4 && bx+w+4 > r[0] &&
+    by < r[1]+r[3]+4 && by+h+4 > r[1];
+  let best = null, bestCost = Infinity;
+  for (const distance of [0, 20, 38, 58, 82]){
+    for (let step = 0; step < (distance ? 12 : 1); step++){
+      const angle = step * Math.PI / 6;
+      const bx = Math.max(6, Math.min(W-w-6, sx-w/2+Math.cos(angle)*distance));
+      const by = Math.max(6, Math.min(H-h-6, sy-h/2+Math.sin(angle)*distance));
+      if (obstacles.some(r=>overlaps(bx,by,r)) || placed.some(r=>overlaps(bx,by,r))) continue;
+      let cost = Math.hypot(bx+w/2-sx, by+h/2-sy) / 110;
+      for (const [dx,dy,r,weight] of nearby)
+        if (dx+r > bx && dx-r < bx+w && dy+r > by && dy-r < by+h) cost += weight;
+      if (cost < bestCost){ bestCost = cost; best = [bx,by,w,h]; }
+    }
+  }
+  if (!best) return;
+  placed.push(best);
+  const cx = best[0]+w/2;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+  let ty = best[1] + 3 + lineH / 2;
+  ctx.font = font1; ctx.lineWidth = 2; ctx.strokeStyle = "rgba(6,9,15,0.8)";
+  fit.lines.forEach(l => {
+    ctx.strokeText(l, cx, ty, maxW);
+    ctx.fillStyle = sub ? "#dce5f2" : "#eef3fb";
+    ctx.fillText(l, cx, ty, maxW);
+    ty += lineH;
+  });
+  ctx.font = font2; ctx.lineWidth = 1.5;
+  ctx.strokeText(line2, cx, ty, maxW);
+  ctx.fillStyle = "#9fb1ca";
+  ctx.fillText(line2, cx, ty, maxW);
+  ctx.restore();
+}
+function drawZoneLabels(){
+  if (!ZONES.length || zoneAlpha <= 0) return;
+  const [zoneA, subA] = zoneAlphas();
+  const placed = [];
+  const cr = cv.getBoundingClientRect();
+  const obstacles = ["legend","shape","ops","edits","count-box"].map(id=>canvasRect(id,cr)).filter(Boolean);
+  const playing = Number(player.dataset.i);
+  const dots = T.flatMap((t,i)=>{
+    if (S.tag && t.tags[0] !== S.tag) return [];
+    return [[...toScreen(t), i === playing ? 22 : isNew(t) ? 12 : 9,
+      i === playing ? 4 : visible(t) ? 1.5 : .25]];
+  });
+  const bySize = (a, b) => b.n - a.n || a.name.localeCompare(b.name);
+  // The sub-zone shows its own terms; the parent is the hull it sits in. A
+  // de-duplicated name keeps its "(mood)" suffix, because that is the part
+  // that tells two neighbours apart.
+  const subName = s => s.name.split(" — ").pop();
+  if (zoneA > 0.12)
+    ZONES.slice().sort(bySize).forEach(z =>
+      zoneLabel(z.x, z.y, z.display || z.name, z.n, z.v, zoneA * zoneAlpha, false, placed, obstacles, dots,z.display && z.mood));
+  if (subA > 0.12)
+    ZONES.flatMap(z => z.subs || []).sort(bySize).forEach(s =>
+      zoneLabel(s.x, s.y, s.display || subName(s), s.n, s.v, subA * zoneAlpha, true, placed, obstacles, dots,s.display && s.mood));
+}
+let listCamera = "";
+function draw(){
+  const W = cv.clientWidth, H = cv.clientHeight;
+  const camera = [view.k,view.ox,view.oy,W,H].join(",");
+  const zooming = zoomFrame || drag?.kind === "zoom";
+  const now = performance.now();
+  if (camera !== listCamera && (!zooming || now - lastZoomListUpdate >= 100)){
+    listCamera = camera;
+    lastZoomListUpdate = now;
+    if (dynamicFiltering && W && H) renderList();
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  grid();
+  drawZoneHulls();
+  T.forEach((t, i) => { if (i !== S.cur && i !== S.hover) paint(t, i); });
+  if (S.hover >= 0) paint(T[S.hover], S.hover);
+  if (S.cur >= 0) paint(T[S.cur], S.cur);
+  // Only glyphs overlap the dots, never an opaque panel. Hit-testing still uses track coordinates.
+  drawZoneLabels();
+  if (S.hover >= 0) label(T[S.hover], S.hover);
+  const playing = T[player.dataset.i];
+  const arc=$("playing-arc"); arc.hidden=!playing || player.paused || player.ended;
+  if (!arc.hidden) {
+    const [x,y] = toScreen(playing); arc.style.left=x+"px"; arc.style.top=y+"px";
+  }
+  ctx.globalAlpha = 1;
+}
+function hit(mx, my){
+  let best = -1, bd = 144;
+  T.forEach((t, i) => {
+    if (!visible(t)) return;
+    const [sx, sy] = toScreen(t);
+    const d = (sx - mx) * (sx - mx) + (sy - my) * (sy - my);
+    if (d < bd){ bd = d; best = i; }
+  });
+  return best;
+}
+function resize(){
+  cancelZoomAnimation();
+  dpr = window.devicePixelRatio || 1;
+  cv.width = cv.clientWidth * dpr;
+  cv.height = cv.clientHeight * dpr;
+  draw();
+}
+new ResizeObserver(resize).observe($("stage"));
+function alignPanels(){
+  const stage=$("stage").getBoundingClientRect(), bar=$("shape").getBoundingClientRect(), legend=$("legend").getBoundingClientRect();
+  if($("legend").open&&legend.width)document.documentElement.style.setProperty("--brand-width",(legend.right-14)+"px");
+  $("stage").style.setProperty("--action-bottom",(stage.bottom-bar.top+6)+"px");
+}
+const alignObserver=new ResizeObserver(alignPanels);
+for(const id of ["stage","shape","legend"])alignObserver.observe($(id));
+function fitFullMap(){
+  cancelZoomAnimation();
+  const w=cv.clientWidth,h=cv.clientHeight,pts=T.map(t=>[t.x,t.y]);
+  for(const z of ZONES)for(const blob of [z,...z.subs])pts.push(...blob.hull);
+  if(!pts.length)return;
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  for(const [x,y] of pts){const [px,py]=mapWorld(x,y);left=Math.min(left,px);right=Math.max(right,px);top=Math.min(top,py);bottom=Math.max(bottom,py);}
+  view.k=Math.max(ZOOM_MIN,Math.min(ZOOM_MAX,(w-44)/Math.max(1,right-left),(h-64)/Math.max(1,bottom-top)));
+  view.ox=(w-(left+right)*view.k)/2;view.oy=(h-(top+bottom)*view.k)/2;draw();
+}
+$("focus-map").onclick=()=>{
+  cancelZoomAnimation();
+  if(S.cur>=0&&T[S.cur]){
+    const w=cv.clientWidth,h=cv.clientHeight,t=T[S.cur];
+    view.k=4;
+    const [x,y]=mapWorld(t.x,t.y);
+    view.ox=w/2-x*view.k;
+    view.oy=h/2-y*view.k;
+    draw();
+    return;
+  }
+  fitFullMap();
+};
+$("fit-map").onclick=fitFullMap;
+
+const fullscreenButton=$("fullscreen-map"), fullscreenTarget=document.documentElement, sideToggle=$("toggle-side");
+let fullscreenCamera=null,sidePanelHidden=false;
+function syncSideToggle(){
+  const label=sidePanelHidden?"Show track panel":"Hide track panel";
+  sideToggle.setAttribute("aria-pressed",String(sidePanelHidden));
+  sideToggle.setAttribute("aria-label",label);
+  sideToggle.title=label;
+}
+sideToggle.addEventListener("click",()=>{
+  sidePanelHidden=!sidePanelHidden;
+  document.body.classList.toggle("side-panel-hidden",sidePanelHidden);
+  syncSideToggle();
+  requestAnimationFrame(()=>{resize();fitFullMap();});
+});
+syncSideToggle();
+if(fullscreenTarget.requestFullscreen&&document.exitFullscreen){
+  fullscreenButton.hidden=false;
+  function syncFullscreenButton(){
+    const active=document.fullscreenElement===fullscreenTarget;
+    const label=active?"Exit fullscreen map":"Enter fullscreen map";
+    fullscreenButton.setAttribute("aria-pressed",String(active));
+    fullscreenButton.setAttribute("aria-label",label);
+    fullscreenButton.title=label;
+  }
+  fullscreenButton.addEventListener("click",async()=>{
+    try{
+      if(document.fullscreenElement===fullscreenTarget)await document.exitFullscreen();
+      else await fullscreenTarget.requestFullscreen();
+    }catch(error){console.warn("Map fullscreen could not be changed.",error);}
+  });
+  document.addEventListener("fullscreenchange",()=>{
+    const active=document.fullscreenElement===fullscreenTarget;
+    syncFullscreenButton();
+    requestAnimationFrame(()=>{
+      resize();
+      if(active){
+        fullscreenCamera={k:view.k,ox:view.ox,oy:view.oy};
+        fitFullMap();
+      }else if(fullscreenCamera){
+        Object.assign(view,fullscreenCamera);
+        fullscreenCamera=null;
+        draw();
+      }
+    });
+  });
+  syncFullscreenButton();
+}
+
+function trackTooltipContent(t){
+  return '<div class="h"><i style="background:' + colorOf(t) + '"></i>' + esc(t.title) + '</div>' +
+    '<div class="r">' + esc(t.vocals) + ' · ' + esc(tagText(t)) + '</div>' +
+    (t.genre ? '<div class="r">' + esc(t.genre) + (t.confidence ? ' · ' + Math.round(t.confidence * 100) + '% mood' : '') + '</div>' : '') +
+    (t.fg ? '<div class="r">from file name: ' + esc(t.fg) + '</div>' : '') +
+    '<div class="r">' + esc(t.folder) + '</div>';
+}
+function cancelZoomAnimation(){
+  if(zoomFrame) cancelAnimationFrame(zoomFrame);
+  zoomFrame=0; zoomTime=null; zoomAnchor=null; zoomTarget=view.k;
+}
+function zoomAt(k,x,y){
+  k=Math.max(ZOOM_MIN,Math.min(ZOOM_MAX,k));
+  const ratio=k/view.k;
+  view.ox=x-(x-view.ox)*ratio;
+  view.oy=y-(y-view.oy)*ratio;
+  view.k=k;
+}
+function animateZoom(time){
+  const elapsed=zoomTime===null?16:Math.min(50,time-zoomTime);
+  zoomTime=time;
+  const difference=Math.log(zoomTarget/view.k);
+  const done=Math.abs(difference)<0.0005;
+  const k=done?zoomTarget:view.k*Math.exp(difference*(1-Math.exp(-elapsed/85)));
+  zoomAt(k,zoomAnchor.x,zoomAnchor.y);
+  zoomFrame=done?0:requestAnimationFrame(animateZoom);
+  if(done){zoomTime=null;zoomAnchor=null;}
+  draw();
+}
+function canvasPoint(e){
+  const r=cv.getBoundingClientRect();
+  return {x:e.clientX-r.left,y:e.clientY-r.top};
+}
+cv.addEventListener("mousedown", e => {
+  if(drag || (e.button!==0 && e.button!==1)) return;
+  cancelZoomAnimation();
+  const zoom=e.button===0 && e.altKey;
+  if(zoom) suppressDoubleClick=true;
+  else if(e.button===0 && e.detail<=1) suppressDoubleClick=false;
+  const anchor=canvasPoint(e);
+  drag={kind:zoom?"zoom":"pan",button:e.button,x:e.clientX,y:e.clientY,
+    ox:view.ox,oy:view.oy,k:view.k,anchor,moved:0};
+  if(zoom || e.button===1) e.preventDefault();
+  cv.style.cursor=zoom?"ns-resize":"grabbing";
+  $("tip").style.display="none";
+  S.hover=-1;
+});
+window.addEventListener("mouseup", e => {
+  if(!drag || e.button!==drag.button) return;
+  const finished=drag;
+  drag=null;
+  cv.style.cursor="grab";
+  if (finished.kind==="pan" && finished.button===0 && finished.moved<4 && e.target===cv){
+    const h = hit(e.offsetX, e.offsetY);
+    if (h >= 0) play(h);
+  }
+  draw();
+});
+window.addEventListener("blur",()=>{
+  if(!drag) return;
+  drag=null; cv.style.cursor="grab"; draw();
+});
+window.addEventListener("mousemove",e=>{
+  if(!drag) return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  drag.moved=Math.max(drag.moved,Math.abs(dx)+Math.abs(dy));
+  if(drag.kind==="zoom"){
+    const exponent=Math.max(-20,Math.min(20,-dy*Math.LN2/120));
+    zoomAt(drag.k*Math.exp(exponent),drag.anchor.x,drag.anchor.y);
+  }else{
+    view.ox=drag.ox+dx; view.oy=drag.oy+dy;
+  }
+  draw();
+});
+cv.addEventListener("auxclick",e=>{if(e.button===1)e.preventDefault();});
+cv.addEventListener("dblclick", e => {
+  if(e.altKey || suppressDoubleClick){suppressDoubleClick=false;return;}
+  const i=hit(e.offsetX,e.offsetY);
+  if(i>=0){play(i,true);return;}
+  fitFullMap();
+});
+cv.addEventListener("mousemove", e => {
+  const tip = $("tip");
+  if(drag) return;
+  const h = hit(e.offsetX, e.offsetY);
+  if (h !== S.hover){ S.hover = h; draw(); }
+  if (h >= 0){
+    const t = T[h];
+    tip.innerHTML = trackTooltipContent(t);
+    tip.style.display = "block";
+    const tw = tip.offsetWidth || 240, th = tip.offsetHeight || 60;
+    tip.style.left = Math.max(8, Math.min(e.offsetX + 16, cv.clientWidth - tw - 8)) + "px";
+    tip.style.top = Math.max(8, Math.min(e.offsetY + 16, cv.clientHeight - th - 8)) + "px";
+  } else tip.style.display = "none";
+});
+cv.addEventListener("mouseleave", () => { S.hover = -1; $("tip").style.display = "none"; draw(); });
+cv.addEventListener("wheel", e => {
+  e.preventDefault();
+  if(drag || !e.deltaY) return;
+  const unit=e.deltaMode===1?16:e.deltaMode===2?cv.clientHeight:1;
+  const delta=Math.max(-120,Math.min(120,e.deltaY*unit));
+  if(!zoomFrame) zoomTarget=view.k;
+  zoomTarget=Math.max(ZOOM_MIN,Math.min(ZOOM_MAX,zoomTarget*Math.exp(-delta*0.0014)));
+  zoomAnchor=canvasPoint(e);
+  S.hover=-1; $("tip").style.display="none";
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    zoomAt(zoomTarget,zoomAnchor.x,zoomAnchor.y);
+    cancelZoomAnimation(); draw();
+  }else if(!zoomFrame){
+    zoomTime=null;
+    zoomFrame=requestAnimationFrame(animateZoom);
+  }
+}, {passive: false});
+cv.addEventListener("contextmenu", e => {
+  e.preventDefault();
+  const h = hit(e.offsetX, e.offsetY);
+  if (h >= 0) openMenu(e.clientX, e.clientY, h);
+});
+for (const list of [$("list"), quickTracks]){
+  list.addEventListener("contextmenu", e => {
+    const r = e.target.closest(".row"); if (!r) return;
+    e.preventDefault();
+    openMenu(e.clientX, e.clientY, +r.dataset.i, list === quickTracks);
+  });
+}
+
+function refresh(){ $("recent-value").textContent=$("recent").selectedOptions[0].text; $("recent-count").textContent = T.filter(isNew).length+" tracks"; $("voc").querySelector('[value="new"]').disabled=!recent; renderList(); renderQuickList(); syncToolbar(); draw(); }
+const controlHelp={
+  previous:"Previous track in the playback list",next:"Next track in the playback list",pp:"Play or pause the loaded track", seek:"Jump to a position in the track. Press 0–9 to jump to 0–90%.", vol:"Adjust playback volume",
+  time:"Elapsed time / track duration", recent:"Choose how many recent additions to highlight on the map",
+  "recent-count":"Tracks highlighted by the selected addition window", voc:"Filter by vocals or instrumental",
+  sort:"Choose the list order", q:"Search track titles and folders", count:"Matching tracks / total tracks",
+  settings:"Open map and library settings", clear:"Remove list filters", "zone-op":"Set how clearly zone names appear",
+  "changed-scan":"Open Control Panel and update the changed library", "dlg-scan":"Stop the running map operation",
+  "dlg-add":"Include another music folder", "dlg-out":"Open the results folder",
+      "dlg-reset-edits":"Restore detected moods and vocals for all tracks", "dlg-retry":"Reconnect to the local server", "dlg-x":"Close settings",
+  "dlg-mood-reset":"Replace the draft with the Default mood profile",
+      "tag-pad":"Edit one mood per line", "group-save":"Apply mood definitions and update the map",
+  "rule-genres":"Optional. Choose or type comma-separated genres or styles, such as jazz or ambient. The map scores matches against Essentia’s audio tags using their detected confidence; you don’t enter weights here.",
+  "rule-keywords":"Optional. Enter comma-separated words or phrases. A match anywhere in the filename, ignoring case, gives this mood priority over audio scores. Folder names don’t count. The built-in Christmas mood uses filename matches only.",
+  "rule-labels":"The map multiplies Essentia’s mood confidence by your weight. A weight of 1 keeps the full score; lower weights reduce its influence. You can leave this blank if the mood has a genre, style, or filename rule.", "rule-show":"Toggle this group’s visibility"
+};
+for(const [id,text] of Object.entries(controlHelp)) $(id).title=text;
+function fillButtonHelp(root){
+  for(const button of root.querySelectorAll("button:not([title])")){
+    const text=button.getAttribute("aria-label")||button.textContent.trim();
+    if(text)button.title=text;
+  }
+}
+fillButtonHelp(document);
+renderLegend();
+renderSort();
+renderMoods();
+$("zone-op").value = String(Math.round(zoneAlpha * 100));
+$("op-value").value = $("zone-op").value+"%";
+refresh();
+resize();
+
+/* ---------- map / list divider ----------
+   Width is remembered, clamped to 280 px .. 60% of the window, and usable from
+   the keyboard because the handle is a real separator with a tab stop. */
+const SPLIT_KEY = "sogravisSide", SIDE_MIN = 280, SIDE_DEFAULT = 390;
+const splitEl = $("split");
+const sideMax = () => Math.max(SIDE_MIN, Math.round(window.innerWidth * 0.6));
+function setSide(w, save){
+  w = Math.round(Math.min(sideMax(), Math.max(SIDE_MIN, w)));
+  document.documentElement.style.setProperty("--sidew", w + "px");
+  splitEl.setAttribute("aria-valuenow", String(w));
+  splitEl.setAttribute("aria-valuemax", String(sideMax()));
+  if (save){ try { localStorage.setItem(SPLIT_KEY, String(w)); } catch (e) {} }
+  resize();
+}
+try {
+  const saved = parseInt(localStorage.getItem(SPLIT_KEY) || "", 10);
+  if (saved >= SIDE_MIN) setSide(saved, false);
+} catch (e) {}
+if(!restoredCamera)fitFullMap();
+let splitDrag = null;
+splitEl.addEventListener("pointerdown", e => {
+  splitDrag = {x: e.clientX, w: $("side").getBoundingClientRect().width};
+  try { splitEl.setPointerCapture(e.pointerId); } catch (err) {}
+  e.preventDefault();
+});
+splitEl.addEventListener("pointermove", e => {
+  if (!splitDrag) return;
+  setSide(splitDrag.w - (e.clientX - splitDrag.x), false);
+});
+splitEl.addEventListener("pointerup", e => {
+  if (!splitDrag) return;
+  splitDrag = null;
+  try { splitEl.releasePointerCapture(e.pointerId); } catch (err) {}
+  setSide($("side").getBoundingClientRect().width, true);
+});
+splitEl.addEventListener("pointercancel", () => { splitDrag = null; });
+splitEl.addEventListener("dblclick", () => setSide(SIDE_DEFAULT, true));
+splitEl.addEventListener("keydown", e => {
+  const w = $("side").getBoundingClientRect().width;
+  const step = e.shiftKey ? 64 : 24;
+  if (e.key === "ArrowLeft"){ e.preventDefault(); setSide(w + step, true); }
+  else if (e.key === "ArrowRight"){ e.preventDefault(); setSide(w - step, true); }
+  else if (e.key === "Home"){ e.preventDefault(); setSide(SIDE_MIN, true); }
+  else if (e.key === "End"){ e.preventDefault(); setSide(sideMax(), true); }
+ });
+const MOOD_SPLIT_KEY="sogravisMoodSplit", moodSplitEl=$("mood-split");
+let moodSplitFraction=.5, moodSplitDrag=null;
+function moodSplitIsVertical(){return window.matchMedia("(max-width:700px)").matches;}
+function setMoodSplit(fraction,save){
+  const vertical=moodSplitIsVertical();
+  const editor=$("mood-editor"), extent=vertical?editor.clientHeight:editor.clientWidth;
+  if(!extent){
+    moodSplitFraction=fraction;
+    editor.style.setProperty("--mood-left-fr",(fraction/(1-fraction))+"fr");
+    moodSplitEl.setAttribute("aria-orientation",vertical?"horizontal":"vertical");
+    moodSplitEl.setAttribute("aria-valuenow",String(Math.round(fraction*100)));
+    return;
+  }
+  const track=8, gaps=16, available=Math.max(1,extent-track-gaps);
+  const beforeMin=vertical?180:180, afterMin=vertical?230:230;
+  const low=Math.min(.75,beforeMin/available), high=Math.max(.25,1-afterMin/available);
+  moodSplitFraction=Math.max(low,Math.min(high,fraction));
+  const fr=moodSplitFraction/(1-moodSplitFraction);
+  editor.style.setProperty("--mood-left-fr",fr+"fr");
+  moodSplitEl.setAttribute("aria-orientation",vertical?"horizontal":"vertical");
+  moodSplitEl.setAttribute("aria-valuenow",String(Math.round(moodSplitFraction*100)));
+  moodSplitEl.setAttribute("aria-valuemin",String(Math.ceil(low*100)));
+  moodSplitEl.setAttribute("aria-valuemax",String(Math.floor(high*100)));
+  if(save){try{localStorage.setItem(MOOD_SPLIT_KEY,String(moodSplitFraction));}catch{}}
+}
+try{
+  const saved=Number(localStorage.getItem(MOOD_SPLIT_KEY));
+  if(Number.isFinite(saved)&&saved>0&&saved<1)moodSplitFraction=saved;
+}catch{}
+moodSplitEl.addEventListener("pointerdown",e=>{
+  const vertical=moodSplitIsVertical(), rect=$("mood-editor").getBoundingClientRect();
+  moodSplitDrag={vertical,rect};
+  try{moodSplitEl.setPointerCapture(e.pointerId);}catch{}
+  e.preventDefault();
+});
+moodSplitEl.addEventListener("pointermove",e=>{
+  if(!moodSplitDrag)return;
+  const {vertical,rect}=moodSplitDrag;
+  const extent=vertical?rect.height:rect.width, pos=vertical?e.clientY-rect.top:e.clientX-rect.left;
+  setMoodSplit((pos-12)/(extent-24),false);
+});
+moodSplitEl.addEventListener("pointerup",e=>{
+  if(!moodSplitDrag)return;
+  moodSplitDrag=null;
+  try{moodSplitEl.releasePointerCapture(e.pointerId);}catch{}
+  setMoodSplit(moodSplitFraction,true);
+});
+moodSplitEl.addEventListener("pointercancel",()=>{moodSplitDrag=null;});
+moodSplitEl.addEventListener("dblclick",()=>setMoodSplit(.5,true));
+moodSplitEl.addEventListener("keydown",e=>{
+  const vertical=moodSplitIsVertical(), step=e.shiftKey?64:24;
+  if(e.key==="Home"){e.preventDefault();setMoodSplit(.5,true);return;}
+  const negative=vertical?"ArrowUp":"ArrowLeft", positive=vertical?"ArrowDown":"ArrowRight";
+  if(e.key===negative){e.preventDefault();setMoodSplit(moodSplitFraction-step/Math.max(1,vertical?$("mood-editor").clientHeight:$("mood-editor").clientWidth),true);}
+  else if(e.key===positive){e.preventDefault();setMoodSplit(moodSplitFraction+step/Math.max(1,vertical?$("mood-editor").clientHeight:$("mood-editor").clientWidth),true);}
+});
+window.addEventListener("resize", () => {
+  const w = $("side").getBoundingClientRect().width;
+  if (w > sideMax() + 1) setSide(sideMax(), false);
+  setMoodSplit(moodSplitFraction,false);
+});
+restorePanelAfterRefresh();
+// Keep the one-shot view through any preference-sync reload; it is not an
+// archive cache. The server validates views in named-map previews.
+let restoredNamedView=false;
+try{
+  const saved=JSON.parse(sessionStorage.getItem("mapRefreshNamedView"));
+  if(saved&&typeof saved==="object"&&!Array.isArray(saved)){applyMapProfile(saved,true);restoredNamedView=true;}
+}catch{}
+// Ask for a "changed?" verdict now and then (the server caches it); the hint is
+// the only thing this drives, and a hidden tab asks for nothing. The first ask
+// waits for the initial probe; `probeApi` may hand back a plain boolean, so it
+// is awaited inside an async block rather than chained with `.then`.
+const preferenceKeys=["sogravisGroupVisibility","sogravisZoneOpacity","sogravisRecent","sogravisAutoplay","sogravisVol","sogravisMoodProfile","sogravisMapProfile","sogravisSide","sogravisMoodSplit",DYNAMIC_FILTER_KEY,DEFAULT_START_KEY,QUICK_KEY];
+let preferenceSyncReady=false, preferenceTimer, preferenceSave=Promise.resolve();
+function collectPreferences(){const values={};try{for(const key of preferenceKeys){const value=localStorage.getItem(key);if(value!==null)values[key]=value;}}catch{}return values;}
+async function savePreferences(){
+  const values = collectPreferences();
+  await moodRequest("/api/preferences", {values});
+  if (Object.hasOwn(values, QUICK_KEY)) localStorage.setItem(QUICK_SYNC_KEY, values[QUICK_KEY]);
+}
+function queuePreferenceSave(){
+  if(!preferenceSyncReady)return;
+  clearTimeout(preferenceTimer);
+  preferenceTimer=setTimeout(()=>{preferenceSave=preferenceSave.then(savePreferences).catch(()=>{});},500);
+}
+try{const originalSet=Storage.prototype.setItem,originalRemove=Storage.prototype.removeItem;
+  Storage.prototype.setItem=function(key,value){originalSet.call(this,key,value);if(this===localStorage&&preferenceKeys.includes(key))queuePreferenceSave();};
+  Storage.prototype.removeItem=function(key){originalRemove.call(this,key);if(this===localStorage&&preferenceKeys.includes(key))queuePreferenceSave();};
+}catch{}
+(async () => { if(await probeApi()){
+  if(!T.length&&!dlgOpen())openSettings();
+  try{const result=await moodRequest("/api/preferences",{read:true});
+    const pendingQuickList=localStorage.getItem(QUICK_KEY)!==localStorage.getItem(QUICK_SYNC_KEY);
+    if(result.values){
+      let changed=false;
+      for(const key of preferenceKeys){
+        if(!Object.hasOwn(result.values,key)||localStorage.getItem(key)===result.values[key])continue;
+        if(key===QUICK_KEY){
+          if(pendingQuickList)continue;
+          localStorage.setItem(QUICK_KEY,result.values[key]);
+          localStorage.setItem(QUICK_SYNC_KEY,result.values[key]);
+          quickSelected.clear();
+          quickKeys=readQuickList();
+          renderQuickList();
+          syncToolbar();
+        }else{
+          localStorage.setItem(key,result.values[key]);
+          changed=true;
+        }
+      }
+      if(changed){location.reload();return;}
+    }
+    preferenceSyncReady=true;
+    if(pendingQuickList||!result.values)queuePreferenceSave();
+  }catch{}
+  const saved=await apiJSON("/api/track-overrides",{read:true});
+  if(saved?.overrides){T.forEach((t,i)=>applyEdit(i,saved.overrides[t.trackId]||{}));updateShares();refresh();syncMapActionButtons();}
+  try{
+    const name=restoredNamedView?"":localStorage.getItem("sogravisMapProfile");
+    if(name){
+      const result=await profileCall("map","load",{name});
+      if(localStorage.getItem("sogravisMapProfile")===name)applyMapProfile(result.value,!restoredCamera);
+    }
+  }catch{}
+  try{sessionStorage.removeItem("mapRefreshNamedView");}catch{}
+  pollDrift();
+} })();
+setInterval(()=>{if(!dlgOpen())pollDrift();},2500);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pollDrift(); });
+</script>
+</body>
+</html>

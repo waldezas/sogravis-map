@@ -1,0 +1,45 @@
+# Only publish the application and files needed to understand, test and build it.
+/*
+!/.gitignore
+/AGENTS.md
+!/README.md
+!/start.bat
+!/app/
+!/media/
+!/runtime/
+!/development/
+!/windows-installer/
+
+# Keep only development tests and public-facing documentation.
+/development/*
+!/development/tests/
+!/development/docs/
+/development/docs/*
+!/development/docs/guides/
+!/development/docs/licenses/
+!/development/docs/knowledge/
+/development/docs/knowledge/*
+!/development/docs/knowledge/SPEC-LITE.md
+!/development/docs/knowledge/CODEMAP.md
+
+# Runtime instructions and requirements are useful; installed files are local.
+/runtime/*
+!/runtime/README.md
+!/runtime/requirements.txt
+
+# Private configuration, environments, caches and generated output.
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+/windows-installer/installer-output/
+
+# Local operating-system files.
+desktop.ini
+Thumbs.db

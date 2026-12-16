@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support Sogravis Map</title>
+<style>
+:root{color-scheme:dark;--text:#e8ecf3;--muted:#aab3c2;--line:#394252;--cyan:#56e5f3;--violet:#c38cff;--gold:#f3c554;--rose:#f08b9e}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;min-height:100%;margin:0;background:transparent;color:var(--text);font:14px/1.55 system-ui,"Segoe UI",sans-serif}
+body{overflow:auto;background:radial-gradient(ellipse at 0 0,#26384a66,transparent 55%),radial-gradient(ellipse at 100% 100%,#56356844,transparent 50%)}
+.support-layout{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(22px,4vh,30px);min-height:100%;padding:clamp(22px,4vw,40px);text-align:center}
+.support-mark{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 0 10px #48dff477)}
+h1{max-width:none;font-size:clamp(30px,4vw,40px);line-height:1.12;color:#c5e1ff;margin:0}
+.message{max-width:52ch;color:var(--muted);font-size:15px;margin:0;text-align:center}
+.contribution{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:600px;text-align:center}
+.note{font-size:14px;color:var(--muted);margin:-4px 0 0}
+.signoff{display:flex;flex-direction:column;align-items:center;gap:8px}
+.thanks{margin:0;color:#e3e8f1;font-size:15px;text-align:center}
+.signature{width:100%;max-width:520px;margin:0;color:#d4deed;font-size:13px;line-height:1.35;text-align:center}
+.signature em{color:var(--muted)}
+.payment{position:relative;z-index:1;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:13px 26px;border:1px solid #f4d276;border-radius:12px;background:linear-gradient(120deg,#d59a2e,#ffe69a 50%,#e0ad3d);background-size:200% 100%;color:#25190a;font-size:16px;font-weight:750;text-decoration:none;box-shadow:0 0 9px #e9b64d66;animation:golden-pulse 2.6s ease-in-out infinite;transition:filter .16s,transform .16s}
+.payment-label,.payment-arrow{position:relative;z-index:2}
+.payment-arrow{font-size:18px;line-height:1}
+.payment:hover{filter:brightness(1.07);transform:translateY(-1px);background-position:100% 0}
+.payment:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+.payment-hearts{position:absolute;z-index:1;inset:0;overflow:visible;pointer-events:none}
+.heart{position:absolute;bottom:5px;color:#ef788b;font-size:23px;line-height:1;opacity:0;text-shadow:0 1px 5px #fff3e0;transform:translate3d(0,5px,0) scale(.6) rotate(var(--start-rotate));transform-origin:center}
+.heart:nth-child(1){left:-20px;--sway:-5px;--start-rotate:-18deg;--end-rotate:-32deg;--delay:0s}
+.heart:nth-child(2){left:-10px;color:#ff9eaa;font-size:19px;--sway:-4px;--start-rotate:-12deg;--end-rotate:-24deg;--delay:.35s}
+.heart:nth-child(3){left:-27px;color:#cf5d79;font-size:21px;--sway:4px;--start-rotate:-28deg;--end-rotate:-16deg;--delay:.7s}
+.heart:nth-child(4){right:-20px;--sway:5px;--start-rotate:20deg;--end-rotate:32deg;--delay:.2s}
+.heart:nth-child(5){right:-10px;color:#ff9eaa;font-size:19px;--sway:4px;--start-rotate:12deg;--end-rotate:24deg;--delay:.55s}
+.heart:nth-child(6){right:-27px;color:#cf5d79;font-size:21px;--sway:-4px;--start-rotate:28deg;--end-rotate:16deg;--delay:.9s}
+.payment:hover .heart,.payment:focus-visible .heart,.payment:active .heart{animation:heart-float 2.3s ease-out var(--delay) infinite}
+@keyframes heart-float{0%{opacity:0;transform:translate3d(0,8px,0) scale(.6) rotate(var(--start-rotate))}15%{opacity:.9}70%{opacity:.78}100%{opacity:0;transform:translate3d(var(--sway),-54px,0) scale(1) rotate(var(--end-rotate))}}
+@keyframes golden-pulse{0%,100%{box-shadow:0 0 8px 1px #e9b64d55}50%{box-shadow:0 0 18px 4px #ffd36dba,0 0 34px 8px #f0a52e38}}
+@media(max-width:519px){.support-layout{padding:20px 14px;gap:22px}.message{font-size:14px}}
+@media(max-height:520px){.support-layout{padding:12px 20px;gap:20px}.support-mark{width:38px;height:38px}h1{font-size:28px}.contribution{gap:8px}}
+@media(prefers-reduced-motion:reduce){.payment{animation:none;transition:none}.payment:hover .heart,.payment:focus-visible .heart,.payment:active .heart{animation:none;opacity:.85;transform:rotate(var(--end-rotate))}}
+</style>
+</head>
+<body>
+<main class="support-layout" aria-label="Support Sogravis Map">
+  <img class="support-mark" src="icons/Sogravis%20Map.png" alt="Sogravis Map">
+  <h1>Support my work</h1>
+  <p class="message">Sogravis Map is free to use, and I’m glad you’re here exploring your music library. If you’d like to support the time and care behind my work, you’re welcome to leave a small contribution.</p>
+  <section class="contribution" aria-label="Choose a contribution">
+    <a class="payment" href="https://checkout.revolut.com/pay/8269c075-b95f-43bb-9e0a-e3cd32c59de4" target="_blank" rel="noopener noreferrer" aria-label="Choose an amount via Revolut, opens in a new tab">
+      <span class="payment-label">Choose an amount</span><span class="payment-arrow" aria-hidden="true">↗</span>
+      <span class="payment-hearts" aria-hidden="true"><span class="heart">♥</span><span class="heart">♥</span><span class="heart">♥</span><span class="heart">♥</span><span class="heart">♥</span><span class="heart">♥</span></span>
+    </a>
+    <p class="note">Support securely via Revolut.</p>
+  </section>
+  <section class="signoff" aria-label="Thank you">
+    <p class="thanks">Thank you for your support!</p>
+    <p class="signature"><em>— Valdas Kulikajevas<br>Creator of Sogravis Map</em></p>
+  </section>
+</main>
+</body>
+</html>
